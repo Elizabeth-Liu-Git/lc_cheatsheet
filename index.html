@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattern Box</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1C1B1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1C1B1A; --fg:#E9E5DE; --dim:#8B857D; --dimmer:#66605A;
+  --rule:#302C29; --chip-bg:#282523; --chip-fg:#E8927C; --mark:#7FA88C;
+  --serif:'Source Serif 4',Georgia,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Songti SC',serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,'PingFang SC',monospace;
+}
+
+/* ---------- practice cards ---------- */
+.pcard{border:1px solid var(--rule);padding:16px 18px 14px;margin-bottom:12px}
+.pcard.known{border-left:2px solid var(--mark)}
+.ptop{display:flex;align-items:flex-start;gap:12px}
+.pname{font-size:17px;font-weight:600;margin:0;flex:1;line-height:1.3}
+.plook{font-family:var(--mono);font-size:12px;color:var(--chip-fg);
+  background:var(--chip-bg);padding:3px 8px;border-radius:3px;
+  display:inline-block;margin-top:9px}
+.pdesc{font-size:15px;margin:10px 0 0;max-width:70ch}
+.pex{font-family:var(--mono);font-size:12.5px;color:var(--dim);
+  margin:9px 0 0;padding:8px 10px;background:var(--chip-bg);
+  overflow-x:auto;white-space:pre-wrap}
+.pexs{margin-top:12px;border-top:1px solid var(--rule)}
+.pexrow{display:flex;gap:11px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.pexrow:last-child{border-bottom:0;padding-bottom:0}
+.pextag{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--dimmer);padding-top:4px;min-width:22px}
+.pexrow.edge .pextag{color:var(--chip-fg)}
+.pexbody{flex:1;min-width:0}
+.pexio{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.pexio code{font-family:var(--mono);font-size:12.5px;color:var(--fg);
+  background:var(--chip-bg);padding:3px 7px;border-radius:3px;white-space:pre-wrap;
+  word-break:break-word;display:inline-block;max-width:100%}
+.pexio code.pexout{color:var(--mark)}
+.pexarrow{font-family:var(--mono);font-size:12px;color:var(--dimmer)}
+.pexw{font-size:13.5px;color:var(--dim);margin:5px 0 0;line-height:1.45}
+.pbtns{margin-top:13px;display:flex;gap:7px;flex-wrap:wrap}
+.pbtns button{font-family:var(--mono);font-size:11px;background:none;
+  border:1px solid var(--rule);color:var(--dim);padding:5px 12px;cursor:pointer}
+.pbtns button:hover{color:var(--chip-fg);border-color:var(--chip-fg)}
+.pbtns button[aria-expanded="true"]{color:var(--chip-fg);border-color:var(--chip-fg)}
+.pbtns button:focus-visible{outline:1px solid var(--chip-fg);outline-offset:1px}
+.ppanel{margin-top:11px;padding:11px 13px;background:var(--chip-bg);
+  border-left:2px solid var(--rule)}
+.ppanel[hidden]{display:none}
+.ppanel ol{margin:0;padding-left:19px}
+.ppanel li{font-size:14.5px;margin-bottom:8px;line-height:1.45}
+.ppanel li:last-child{margin-bottom:0}
+.sol{padding:9px 0;border-bottom:1px solid var(--rule)}
+.sol:first-child{padding-top:0}
+.sol:last-child{border-bottom:0;padding-bottom:0}
+.sol b{font-size:14.5px;font-weight:600}
+.sol .cx{font-family:var(--mono);font-size:11px;color:var(--chip-fg);margin-left:9px}
+.sol p{font-size:14px;color:var(--dim);margin:4px 0 0;line-height:1.45}
+.pmine{margin-top:15px;padding-top:13px;border-top:1px solid var(--rule)}
+.pmine > label{display:block;font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.pmine textarea{min-height:76px;border-color:var(--rule)}
+.pmine textarea:focus{border-color:var(--chip-fg)}
+.pcx{display:flex;gap:9px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.pcx label{font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--dim)}
+.pcx input{font-family:var(--mono);font-size:12.5px;width:96px;padding:5px 8px;
+  background:var(--chip-bg);border:1px solid var(--rule);color:var(--fg)}
+.pcx input:focus{outline:0;border-color:var(--chip-fg)}
+.pcx input::placeholder{color:var(--dimmer)}
+@media(max-width:800px){
+  .pcard{padding:14px 14px 12px}
+  .pname{font-size:16px}
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--serif);
+  font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+.shell{display:flex;min-height:100%}
+
+aside{flex:0 0 200px;border-right:1px solid var(--rule);padding:28px 0 24px;
+  position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--dim);padding:0 20px;margin-bottom:18px}
+.toc{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}
+.toc button{width:100%;text-align:left;background:none;border:0;cursor:pointer;
+  font-family:var(--serif);font-size:14.5px;color:var(--dim);
+  padding:5px 20px;display:flex;align-items:baseline;gap:8px}
+.toc button:hover{color:var(--fg)}
+.toc button[aria-current="true"]{color:var(--fg);box-shadow:inset 2px 0 0 var(--chip-fg)}
+.toc button:focus-visible{outline:1px solid var(--chip-fg);outline-offset:-1px}
+.toc .n{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dimmer)}
+.toc .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dimmer);padding:16px 20px 5px;
+  border-top:1px solid var(--rule);margin-top:9px}
+.toc .lbl.first{border-top:0;margin-top:4px;padding-top:6px}
+
+.side-foot{padding:14px 20px 0;border-top:1px solid var(--rule);margin-top:14px}
+.progress{font-family:var(--mono);font-size:10px;color:var(--dim);margin:0 0 4px}
+.offstat{font-family:var(--mono);font-size:10px;margin:0 0 7px;color:var(--dimmer)}
+.offstat.ok{color:var(--mark)}
+.offstat.warn{color:var(--chip-fg)}
+.savestat{font-family:var(--mono);font-size:10px;margin:0 0 7px;color:var(--dimmer)}
+.savestat.ok{color:var(--mark)}
+.side-foot button{font-family:var(--mono);font-size:10px;background:none;
+  border:1px solid var(--rule);color:var(--dim);padding:3px 8px;cursor:pointer;margin:0 3px 3px 0}
+.side-foot button:hover{color:var(--chip-fg);border-color:var(--chip-fg)}
+
+main{flex:1;min-width:0;padding:26px 38px 90px;max-width:980px}
+.head{display:flex;align-items:baseline;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+h2{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em}
+#filter{margin-left:auto;font-family:var(--mono);font-size:11.5px;
+  background:var(--chip-bg);border:1px solid var(--rule);color:var(--fg);
+  padding:5px 9px;width:170px}
+#filter:focus{outline:0;border-color:var(--chip-fg)}
+#filter::placeholder{color:var(--dimmer)}
+
+.lede{font-size:16px;line-height:1.45;margin:0 0 6px;
+  padding-left:13px;border-left:2px solid var(--chip-fg)}
+.note{font-size:13.5px;color:var(--dim);margin:0 0 18px;padding-left:15px;max-width:66ch}
+h3.sect{font-size:17px;font-weight:600;margin:36px 0 6px;
+  padding-bottom:5px;border-bottom:1px solid var(--rule)}
+h3.sect:first-of-type{margin-top:0}
+
+.tw{overflow-x:auto;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;min-width:530px}
+th{text-align:left;font-weight:600;font-size:12px;font-family:var(--mono);
+  letter-spacing:.05em;text-transform:uppercase;color:var(--dim);
+  padding:0 16px 7px 0;border-bottom:1px solid var(--rule)}
+th:first-child{width:24px;padding-right:8px}
+td{padding:8px 16px 8px 0;border-bottom:1px solid var(--rule);
+  vertical-align:top;font-size:14.5px;line-height:1.45}
+td:first-child{padding-right:8px}
+tr.row:hover td{background:#211F1D}
+tr.hide{display:none}
+.pcard.hide{display:none}
+.k{font-weight:600}
+code{font-family:var(--mono);font-size:12.5px;color:var(--chip-fg);
+  background:var(--chip-bg);padding:2px 6px;border-radius:3px;
+  white-space:nowrap;display:inline-block}
+a.prob{color:var(--fg);text-decoration:none;border-bottom:1px solid var(--rule)}
+a.prob:hover{border-bottom-color:var(--chip-fg)}
+
+.chk{display:block;position:relative;width:13px;height:13px;margin-top:3px}
+.chk input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chk i{display:block;width:13px;height:13px;border:1px solid var(--rule)}
+.chk input:checked + i{background:var(--mark);border-color:var(--mark)}
+.chk input:checked + i::after{content:"";position:absolute;left:4px;top:0;width:3px;height:7px;
+  border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(43deg)}
+.chk input:focus-visible + i{outline:1px solid var(--chip-fg);outline-offset:2px}
+
+tr.mine td{border-bottom:1px solid var(--rule);padding:0 16px 9px 0}
+tr.mine.empty td{padding-bottom:7px}
+.said{font-size:14px;line-height:1.45;color:var(--mark);padding-left:2px;cursor:text;display:block}
+.said.blank{color:var(--dimmer);font-size:12.5px;font-family:var(--mono)}
+.said.blank:hover{color:var(--dim)}
+textarea{width:100%;background:var(--chip-bg);border:1px solid var(--chip-fg);
+  color:var(--fg);font-family:var(--serif);font-size:14px;line-height:1.45;
+  padding:7px 10px;resize:vertical;min-height:52px;display:block}
+textarea:focus{outline:0}
+
+.add{margin:20px 0 0}
+.add > button,.addform button{font-family:var(--mono);font-size:10.5px;background:none;
+  border:1px solid var(--rule);color:var(--dimmer);padding:5px 10px;cursor:pointer}
+.add > button:hover,.addform button:hover{color:var(--chip-fg);border-color:var(--chip-fg)}
+.addform{display:none;gap:7px;margin-top:10px;max-width:500px}
+.addform.open{display:flex;flex-direction:column}
+.addform input{font-family:var(--serif);font-size:14px;padding:7px 10px;
+  background:var(--chip-bg);border:1px solid var(--rule);color:var(--fg)}
+.addform input:focus{outline:0;border-color:var(--chip-fg)}
+.addform button{align-self:flex-start}
+
+button.opener{background:none;border:0;padding:0;cursor:pointer;font-family:var(--serif);
+  font-size:14.5px;font-weight:600;color:var(--fg);text-align:left;
+  border-bottom:1px solid var(--rule)}
+button.opener:hover{border-bottom-color:var(--chip-fg);color:var(--chip-fg)}
+button.opener:focus-visible{outline:1px solid var(--chip-fg);outline-offset:2px}
+button.back{background:none;border:0;padding:0 0 14px;cursor:pointer;
+  font-family:var(--mono);font-size:11.5px;color:var(--dim);letter-spacing:.04em}
+button.back:hover{color:var(--chip-fg)}
+button.back:focus-visible{outline:1px solid var(--chip-fg);outline-offset:2px}
+.pnav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.pnav button{background:none;border:1px solid var(--rule);color:var(--dim);
+  font-family:var(--serif);font-size:13.5px;padding:8px 12px;cursor:pointer;max-width:48%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pnav button:hover{color:var(--chip-fg);border-color:var(--chip-fg)}
+.pnav button:only-child{margin-left:auto}
+#pastebox{margin-top:8px}
+#pastebox[hidden]{display:none}
+#pastearea{width:100%;background:var(--chip-bg);border:1px solid var(--rule);
+  color:var(--fg);font-family:var(--mono);font-size:11px;padding:6px 8px;resize:vertical}
+#pastearea:focus{outline:0;border-color:var(--chip-fg)}
+#flash{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+  background:var(--mark);color:#10231A;font-family:var(--mono);font-size:12px;
+  padding:9px 16px;z-index:50;max-width:90vw;text-align:center}
+#flash.bad{background:#B4543F;color:#fff}
+.swarn{background:#4A2320;color:#F3D9D2;font-family:var(--mono);font-size:12px;
+  padding:10px 16px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:800px){
+  .shell{flex-direction:column}
+  aside{flex:none;height:auto;position:static;border-right:0;
+    border-bottom:1px solid var(--rule);padding:18px 0 0}
+  .brand{padding:0 16px;margin-bottom:10px}
+  .toc{display:flex;overflow-x:auto;padding:0 10px 2px;gap:2px;scrollbar-width:none}
+  .toc::-webkit-scrollbar{display:none}
+  .toc li{flex:0 0 auto}
+  .toc .lbl{border-top:0;margin:0;padding:8px 8px 8px 12px;align-self:center}
+  .toc button{white-space:nowrap;padding:7px 9px;font-size:13.5px;border-bottom:2px solid transparent}
+  .toc button[aria-current="true"]{box-shadow:none;border-bottom-color:var(--chip-fg)}
+  .toc .n{display:none}
+  .side-foot{margin-top:8px;padding:9px 16px}
+  .side-foot .progress{display:inline-block;margin:0 10px 0 0}
+  main{padding:20px 16px 80px}
+  #filter{width:100%;margin:6px 0 0}
+  h2{font-size:19px}
+}
+@media print{
+  :root{--bg:#fff;--fg:#111;--dim:#555;--dimmer:#777;--rule:#ccc;
+    --chip-bg:#f0f0f0;--chip-fg:#a04020;--mark:#2a6040}
+  aside,.add,#filter{display:none!important}
+  main{padding:0;max-width:none}
+  tr{page-break-inside:avoid}
+  h3.sect{page-break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand">Pattern Box</div>
+  <ul class="toc" id="toc"></ul>
+  <div class="side-foot">
+    <p class="progress" id="progress">0 / 0</p>
+    <p class="offstat" id="offstat">checking…</p>
+    <p class="savestat" id="savestat">nothing saved yet</p>
+    <button type="button" id="exp">send</button><button type="button" id="cpy">copy</button>
+    <button type="button" id="imp">file</button><button type="button" id="pst">paste</button>
+    <div id="pastebox" hidden>
+      <textarea id="pastearea" rows="3" placeholder="paste the JSON here"></textarea>
+      <button type="button" id="pstgo">load it</button>
+    </div>
+  </div>
+</aside>
+<main id="main"></main>
+</div>
+
+<script>
+/* ============================================================
+   DATA — sec: which sidebar section. cols: 3 headers.
+   rows[].c: the 3 cells. code: index rendered as a chip.
+   u: leetcode slug.
+   ============================================================ */
+const DATA = [
+/* ================= PATTERNS ================= */
+{
+  id:"hash-key", sec:"Patterns", tab:"Hash · Key", title:"Hash — the Key", card:true,
+  cols:["Problem","What am I looking for?","Look up"], code:2,
+  lede:"Don't search for the thing. Name what you're looking for as a value, then look it up.",
+  note:"Read the problem, write your thinking below, then open the hints. Opening hints first is how you end up recognising solutions instead of producing them.",
+  rows:[
+    {
+      n:"Two Sum",
+      look:"the partner", key:"target - x",
+      desc:"Given an array of integers and a target, return the indices of the two numbers that add up to the target. Exactly one answer exists, and you can't use the same element twice.",
+      exs:[
+        {i:"nums = [2,7,11,15], target = 9", o:"[0,1]", w:"2 + 7 = 9"},
+        {i:"nums = [3,2,4], target = 6",     o:"[1,2]", w:"the answer isn't always the first element"},
+        {i:"nums = [3,3], target = 6",       o:"[0,1]", w:"duplicates are fine \u2014 you just can't reuse one index", t:"Edge"}
+      ],
+      hints:[
+        "Brute force checks every pair. On each iteration, what specific thing are you actually hunting for?",
+        "For a number x, the partner must be exactly target - x. That's a value you can write down, not something to search for.",
+        "Keep a dict of everything seen so far: value \u2192 index. Check for target - x before you insert x."
+      ],
+      sols:[
+        {n:"Brute force", h:"Two nested loops over every pair.", t:"O(n\u00B2)", s:"O(1)"},
+        {n:"Sort + two pointers", h:"Sort, then squeeze from both ends. Sorting destroys the original indices, so pair each value with its index first.", t:"O(n log n)", s:"O(n)"},
+        {n:"One-pass hash map", h:"For each x, look up target - x in seen; if it's there, return both indices. Otherwise store x \u2192 its index.", t:"O(n)", s:"O(n)"}
+      ]
+    },
+    {
+      n:"Longest Consecutive Sequence",
+      look:"my neighbours", key:"n-1, n+1",
+      desc:"Given an unsorted array of integers, return the length of the longest run of consecutive numbers. The problem asks for O(n) time.",
+      exs:[
+        {i:"[100,4,200,1,3,2]",     o:"4", w:"the run is 1,2,3,4 \u2014 note it isn't contiguous in the array"},
+        {i:"[0,3,7,2,5,8,4,6,0,1]", o:"9", w:"0\u21928. The repeated 0 costs nothing once it's a set"},
+        {i:"[]",                    o:"0", w:"say this out loud before you write anything", t:"Edge"}
+      ],
+      hints:[
+        "Sorting is O(n log n), and the constraint says O(n). So the answer can't be built on order \u2014 it has to be built on lookup.",
+        "Put everything in a set. Now \u201Cis n+1 present?\u201D costs one operation instead of a scan.",
+        "Only start counting upward from a number that has no left neighbour. Then every number gets walked exactly once, so the total is O(n)."
+      ],
+      sols:[
+        {n:"Sort then scan", h:"Sort, walk through, count consecutive runs and skip duplicates. Violates the stated constraint but is a perfectly good opening answer to say out loud.", t:"O(n log n)", s:"O(1)"},
+        {n:"Set + run-start scan", h:"For each n where n-1 is not in the set, count upward while n+k is present. The run-start check is what keeps it linear.", t:"O(n)", s:"O(n)"},
+        {n:"Boundary hash map", h:"Dict maps a number to the length of its run. On insert: length = left + right + 1, then update only the two endpoints. Values in the middle go stale and that's fine \u2014 nothing ever queries them.", t:"O(n)", s:"O(n)"}
+      ]
+    },
+    {
+      n:"Contains Duplicate",
+      look:"myself, earlier", key:"x",
+      desc:"Return true if any value appears at least twice in the array, false if every element is distinct.",
+      exs:[
+        {i:"[1,2,3,1]",   o:"true",  w:"the 1 repeats \u2014 return the moment you see it"},
+        {i:"[1,2,3,4]",   o:"false", w:"all distinct"},
+        {i:"[]  or  [7]", o:"false", w:"nothing can repeat with fewer than two elements", t:"Edge"}
+      ],
+      hints:[
+        "At each element, what exactly are you looking for?",
+        "You're looking for yourself \u2014 an earlier copy.",
+        "A set of everything already seen answers that in one operation."
+      ],
+      sols:[
+        {n:"Brute force pairs", h:"Compare every element against every later one.", t:"O(n\u00B2)", s:"O(1)"},
+        {n:"Sort then check neighbours", h:"Duplicates become adjacent after sorting. Worth mentioning because it needs no extra space.", t:"O(n log n)", s:"O(1)"},
+        {n:"Set", h:"Add as you go and check membership first \u2014 or simply compare len(set(nums)) with len(nums).", t:"O(n)", s:"O(n)"}
+      ]
+    },
+    {
+      n:"Group Anagrams",
+      look:"others with the same letters", key:"sorted(word)",
+      desc:"Group the words that are anagrams of one another. Return the groups in any order.",
+      exs:[
+        {i:'["eat","tea","tan","ate","nat","bat"]', o:'[["eat","tea","ate"],["tan","nat"],["bat"]]', w:"group order and order within a group don't matter"},
+        {i:'["ab","ba","abb"]',                     o:'[["ab","ba"],["abb"]]',                       w:"same letters, different counts \u2014 NOT anagrams. Kills any key based on the letter set", t:"Edge"},
+        {i:'[""]',                                  o:'[[""]]',                                      w:"the empty string is its own group; its key is empty too", t:"Edge"}
+      ],
+      hints:[
+        "Comparing every pair is expensive. What do all anagrams of a word have in common?",
+        "You need a value that is identical for every anagram of a word and different for everything else \u2014 a canonical form.",
+        "sorted(word) is one such form. A 26-length letter-count tuple is another, and it's faster because there's no sorting."
+      ],
+      sols:[
+        {n:"Pairwise comparison", h:"Compare each word against a representative from each existing group.", t:"O(n\u00B2k)", s:"O(nk)"},
+        {n:"Sorted word as key", h:"Dict from \u201C\u201D.join(sorted(word)) to the list of words that produce it.", t:"O(n\u00B7k log k)", s:"O(nk)"},
+        {n:"Letter-count tuple as key", h:"Count the 26 letters and use the tuple as the key. Beats sorting because counting is linear in the word length.", t:"O(n\u00B7k)", s:"O(nk)"}
+      ]
+    },
+    {
+      n:"Subarray Sum Equals K",
+      look:"an earlier prefix sum", key:"running - k",
+      desc:"Count how many contiguous subarrays sum to exactly k. Values can be negative, so a sliding window will not work.",
+      exs:[
+        {i:"nums = [1,1,1], k = 2",   o:"2", w:"[1,1] at indices 0\u20131 and 1\u20132 \u2014 they overlap, both count"},
+        {i:"nums = [1,-1,0], k = 0",  o:"3", w:"[1,-1], [1,-1,0] and [0]. Negatives are why a sliding window fails here"},
+        {i:"nums = [3,4,7,2], k = 7", o:"2", w:"[3,4] and [7]. The {0:1} seed is what catches the run starting at index 0", t:"Edge"}
+      ],
+      hints:[
+        "Every subarray sum is the difference of two prefix sums: sum(i..j) = prefix[j] \u2212 prefix[i\u22121].",
+        "So while walking with a running total, you're looking for an earlier prefix whose value is exactly running \u2212 k.",
+        "Keep a dict of prefix sum \u2192 how many times it has occurred. Seed it with {0: 1} so subarrays starting at index 0 get counted."
+      ],
+      sols:[
+        {n:"Every subarray", h:"Two loops, summing as the inner loop extends.", t:"O(n\u00B2)", s:"O(1)"},
+        {n:"Prefix array then all pairs", h:"Build the prefix sums first, then check every (i, j). Clearer, same cost.", t:"O(n\u00B2)", s:"O(n)"},
+        {n:"Prefix sum + counter dict", h:"One pass: add count[running \u2212 k] to the answer, then increment count[running]. The {0:1} seed is the part people forget.", t:"O(n)", s:"O(n)"}
+      ]
+    },
+    {
+      n:"Longest Substring Without Repeating Characters",
+      look:"where I last appeared", key:"c",
+      desc:"Return the length of the longest substring containing no repeated characters.",
+      exs:[
+        {i:'"abcabcbb"', o:"3", w:'"abc"'},
+        {i:'"pwwkew"',   o:"3", w:'"wke". Not "pwke" \u2014 that\u2019s a subsequence, not a substring'},
+        {i:'"abba"',     o:"2", w:'THE classic bug: at the final a, last[a]=0, so left must be max(left, 1) and never move backwards', t:"Edge"}
+      ],
+      hints:[
+        "Think of a window that grows on the right and shrinks on the left whenever it becomes invalid.",
+        "When you hit a character that's already in the window, where does the left edge need to move to?",
+        "Store char \u2192 last index seen. On a repeat, set left = max(left, last[c] + 1). The max matters \u2014 left must never move backwards."
+      ],
+      sols:[
+        {n:"Check every substring", h:"For each start, extend until a repeat appears.", t:"O(n\u00B2)", s:"O(k)"},
+        {n:"Window with a set", h:"Extend right; while the new character is already in the set, remove from the left one at a time.", t:"O(n)", s:"O(k)"},
+        {n:"Window with a last-index dict", h:"Jump the left edge straight past the previous occurrence instead of shrinking step by step.", t:"O(n)", s:"O(k)"}
+      ]
+    },
+    {
+      n:"When hashing doesn't apply",
+      look:"closest-to / greater-than / in-range", key:"not hashable",
+      desc:"Hashing needs an exact target. If the query is \u201Cclosest to x\u201D, \u201Cgreater than x\u201D or \u201Cwithin [a, b]\u201D, no key will find it \u2014 because you can't name the value in advance.",
+      exs:[
+        {i:"two numbers summing to exactly 9",   o:"hash",                w:"the partner is target \u2212 x \u2014 an exact value you can name"},
+        {i:"the pair whose sum is closest to 9", o:"sort + two pointers", w:'"closest" is not a value, so no key can find it'},
+        {i:"the largest value at any moment",    o:"heap",                w:"a running extreme, not a fixed target"}
+      ],
+      hints:[
+        "Ask: can I write down the exact value I'm looking for?",
+        "If the answer contains the word \u201Cnear\u201D, \u201Cclosest\u201D or \u201Cany greater than\u201D, it isn't a value \u2014 it's a range.",
+        "Ranges need order. Order comes from sorting, a tree, or a heap \u2014 never from a hash."
+      ],
+      sols:[
+        {n:"Exact value", h:"Hash map or set.", t:"O(1) lookup", s:"O(n)"},
+        {n:"Relative order", h:"Sort plus two pointers, or binary search.", t:"O(n log n)", s:"O(1)"},
+        {n:"Running extreme", h:"Heap, when you only ever need the min or max.", t:"O(log n) per op", s:"O(n)"}
+      ]
+    }
+  ]
+},
+{
+  id:"intervals", sec:"Patterns", tab:"Intervals", title:"Intervals",
+  lede:"Sort first. Almost every interval problem is trivial once the list is ordered — the only question is sort by start or by end.",
+  note:"Sort by start to merge things. Sort by end to keep the most things. Getting that choice right is most of the work.",
+  cols:["Pattern","Rule","Example"],
+  rows:[
+    {c:["Overlap test","a.start < b.end and b.start < a.end \u2014 touching ends may or may not count, ask","\u2014"]},
+    {c:["Merge overlapping","sort by start; if this start \u2264 previous end, extend the end, else push a new interval","Merge Intervals"], u:"merge-intervals"},
+    {c:["Insert one interval","three phases: everything ending before, everything overlapping (merged), everything starting after","Insert Interval"], u:"insert-interval"},
+    {c:["Keep the most, sort by END","greedy: always keep the one that finishes earliest, drop anything that overlaps it","Non-overlapping Intervals"], u:"non-overlapping-intervals"},
+    {c:["Any conflict at all","sort by start and check each against the previous end","Meeting Rooms"], u:"meeting-rooms"},
+    {c:["How many rooms","min-heap of end times: pop everything finished, push this end, heap size is the answer","Meeting Rooms II"], u:"meeting-rooms-ii"},
+    {c:["\u21B3 Sweep line","split each interval into +1 at start and \u22121 at end, sort the events, track the running count","the alternative to the heap, same answer"]},
+    {c:["\u21B3 Sort by start or by end?","start when you're combining things; end when you're keeping as many as possible","the single decision that makes these easy"]}
+  ]
+},
+{
+  id:"linkedlist", sec:"Patterns", tab:"Linked List", title:"Linked List",
+  lede:"A dummy head node removes almost every special case. Reach for it before you write a single if.",
+  note:"You can't index into it and you can't go backwards \u2014 every technique here exists to work around those two facts.",
+  cols:["Pattern","Rule","Example"],
+  rows:[
+    {c:["Dummy head","allocate a fake node in front, return dummy.next \u2014 now \u201Cwhat if it's the first node\u201D disappears","Remove Nth Node"], u:"remove-nth-node-from-end-of-list"},
+    {c:["Reverse","three pointers: prev, cur, next \u2014 save next, point cur back at prev, shuffle all three forward","Reverse Linked List"], u:"reverse-linked-list"},
+    {c:["Fast & slow \u2192 middle","slow moves 1, fast moves 2; when fast hits the end, slow is at the middle","Middle of the List"], u:"middle-of-the-linked-list"},
+    {c:["Fast & slow \u2192 cycle","if they ever meet, there's a cycle","Linked List Cycle"], u:"linked-list-cycle"},
+    {c:["Cycle start","after they meet, reset one pointer to head and step both by 1 \u2014 they meet at the entrance","Linked List Cycle II"], u:"linked-list-cycle-ii"},
+    {c:["Nth from the end","two pointers n apart, walk both until the front falls off","Remove Nth Node"], u:"remove-nth-node-from-end-of-list"},
+    {c:["Merge two sorted","dummy head, repeatedly attach the smaller head","Merge Two Sorted Lists"], u:"merge-two-sorted-lists"},
+    {c:["Merge k sorted","min-heap of the k current heads, or merge them pairwise","Merge k Sorted Lists"], u:"merge-k-sorted-lists"},
+    {c:["Reorder","find the middle, reverse the second half, then interleave the two","Reorder List"], u:"reorder-list"},
+    {c:["\u21B3 Draw it","three nodes and two pointers on paper beats staring at the code","every pointer bug is found this way"]}
+  ]
+},
+{
+  id:"matrix", sec:"Patterns", tab:"Matrix", title:"Matrix",
+  lede:"A grid is a graph whose neighbours you can compute instead of store.",
+  note:"The in-place tricks are the interesting ones \u2014 they're what the follow-up question asks for.",
+  cols:["Pattern","Rule","Example"],
+  rows:[
+    {c:["Grid as a graph","neighbours are the four deltas (\u00B11,0) and (0,\u00B11); BFS and DFS work unchanged","Number of Islands"], u:"number-of-islands"},
+    {c:["Rotate 90\u00B0 in place","transpose, then reverse each row","Rotate Image"], u:"rotate-image"},
+    {c:["Spiral order","four boundaries \u2014 top, bottom, left, right \u2014 shrinking after each pass","Spiral Matrix"], u:"spiral-matrix"},
+    {c:["Zero out rows and columns","use row 0 and column 0 as the marker strip so you need no extra space","Set Matrix Zeroes"], u:"set-matrix-zeroes"},
+    {c:["DFS + backtrack on a grid","mark the cell visited, recurse, then restore it on the way out","Word Search"], u:"word-search"},
+    {c:["Flatten the index","a fully sorted m\u00D7n grid is one array: index i is (i / cols, i % cols)","Search a 2D Matrix"], u:"search-a-2d-matrix"},
+    {c:["Multi-source BFS","push every starting cell into the queue at once, then expand in layers","Rotting Oranges"], u:"rotting-oranges"},
+    {c:["\u21B3 Bounds first","check row and column bounds before you index, not after","the commonest crash in grid code"]}
+  ]
+},
+{
+  id:"backtracking", sec:"Patterns", tab:"Backtracking", title:"Backtracking",
+  lede:"Choose, recurse, undo. If you forget the undo, everything after it is wrong.",
+  note:"All of these are the same three lines with a different choice set — learn the shape once.",
+  cols:["Pattern","Rule","Example"],
+  rows:[
+    {c:["The template","for each choice: apply it, recurse, then remove it \u2014 always all three","\u2014"]},
+    {c:["Subsets","at each index, either include the element or skip it","Subsets"], u:"subsets"},
+    {c:["Permutations","swap into position, or carry a used[] flag array","Permutations"], u:"permutations"},
+    {c:["Combination sum","pass the same index down to allow reuse; pass i+1 to forbid it","Combination Sum"], u:"combination-sum"},
+    {c:["Skipping duplicates","sort first, then skip when i > start and nums[i] == nums[i\u22121]","Subsets II"], u:"subsets-ii"},
+    {c:["Pruning","return the moment the partial answer already can't work","this is what makes it finish"]},
+    {c:["Constraint sets","track used columns and both diagonals in sets for an O(1) validity check","N-Queens"], u:"n-queens"},
+    {c:["\u21B3 Copy on append","append a copy of the path, not the path itself \u2014 you're about to mutate it","the bug that gives you N identical answers"]},
+    {c:["\u21B3 Complexity","roughly branching^depth; subsets 2\u207F, permutations n!","say the shape, don't guess a number"]}
+  ]
+},
+{
+  id:"bits", sec:"Patterns", tab:"Bit Manipulation", title:"Bit Manipulation",
+  lede:"Six identities cover nearly every bit question you'll be asked.",
+  note:"Your C and assembly background means this table should be mostly check-marks.",
+  cols:["Trick","Rule","Example"],
+  rows:[
+    {c:["x & 1","the lowest bit \u2014 odd or even","\u2014"]},
+    {c:["x >> 1","divide by two, discarding the remainder","\u2014"]},
+    {c:["x & (x\u22121)","clears the lowest set bit \u2014 loop until zero to count bits","Number of 1 Bits"], u:"number-of-1-bits"},
+    {c:["x & \u2212x","isolates the lowest set bit on its own","\u2014"]},
+    {c:["XOR cancels","a^a = 0 and a^0 = a, so everything paired vanishes","Single Number"], u:"single-number"},
+    {c:["XOR over a range","XOR all the indices and all the values; what survives is the gap","Missing Number"], u:"missing-number"},
+    {c:["Counting bits DP","dp[i] = dp[i >> 1] + (i & 1)","Counting Bits"], u:"counting-bits"},
+    {c:["Add without +","sum = a^b, carry = (a&b) << 1, repeat until carry is zero","Sum of Two Integers"], u:"sum-of-two-integers"},
+    {c:["Masks","1 << i to test, set or clear bit i; use it as a subset bitmap too","Reverse Bits"], u:"reverse-bits"},
+    {c:["\u21B3 Python has no overflow","ints are arbitrary precision, so bit tricks that rely on 32-bit wraparound need an explicit mask","& 0xFFFFFFFF"]}
+  ]
+},
+{
+  id:"greedy", sec:"Patterns", tab:"Greedy", title:"Greedy",
+  lede:"Take the best local choice and never look back — but only when you can argue why that's safe.",
+  note:"Greedy needs a justification; DP doesn't. If you can't say why the local choice is safe, use DP.",
+  cols:["Pattern","Rule","Example"],
+  rows:[
+    {c:["Greedy vs DP","greedy commits and moves on; DP keeps every option open","if a counterexample exists, it's DP"]},
+    {c:["Furthest reach","walk forward tracking the furthest index reachable so far","Jump Game"], u:"jump-game"},
+    {c:["Level-by-level jumps","treat each jump as a BFS layer over the reachable range","Jump Game II"], u:"jump-game-ii"},
+    {c:["Reset on deficit","if the running total goes negative, restart from the next position","Gas Station"], u:"gas-station"},
+    {c:["Running best so far","track the minimum seen and the best profit against it in one pass","Best Time to Buy and Sell Stock"], u:"best-time-to-buy-and-sell-stock"},
+    {c:["Kadane","reset the running sum to the current element whenever it goes negative","Maximum Subarray"], u:"maximum-subarray"},
+    {c:["Sort by end, then take","the earliest-finishing choice leaves the most room for everything after","Non-overlapping Intervals"], u:"non-overlapping-intervals"},
+    {c:["\u21B3 Exchange argument","show that swapping in the greedy choice never makes a solution worse","that's the proof interviewers want to hear"]}
+  ]
+},
+{
+  id:"hash-value", sec:"Patterns", tab:"Hash · Value", title:"Hash — the Value",
+  lede:"The value can be a precomputed answer, not just a marker.",
+  note:"Once the value can be \u201Chow long is the run I'm in\u201D, looking left and right becomes obvious \u2014 both neighbours already carry their answers, so you add them instead of recomputing.",
+  cols:["Value is a…","What it holds","Example"], code:0,
+  rows:[
+    {c:["presence","only: is it in here?","Contains Duplicate"], u:"contains-duplicate"},
+    {c:["position","the index it sat at","Two Sum"], u:"two-sum"},
+    {c:["answer","length of the run I'm in \u2014 add the neighbours","Longest Consecutive"], u:"longest-consecutive-sequence"},
+    {c:["tally","how many times this prefix sum occurred","Subarray Sum = K"], u:"subarray-sum-equals-k"},
+    {c:["state","the last index this character appeared at","Longest Substring"], u:"longest-substring-without-repeating-characters"},
+    {c:["count","letter frequencies, then compare","Valid Anagram"], u:"valid-anagram"},
+    {c:["edges only","middles are never queried again, so stale values are harmless","Longest Consecutive"], u:"longest-consecutive-sequence"}
+  ]
+},
+{
+  id:"two-pointers", sec:"Patterns", tab:"Two Pointers", title:"Two Pointers",
+  lede:"Two indices moving under a rule that guarantees you never revisit.",
+  note:"Almost always needs sorted input, or a structure where moving one side can only help.",
+  cols:["Pattern","Rule","Example"],
+  rows:[
+    {c:["Sorted squeeze","too big \u2192 move right in; too small \u2192 move left in","Two Sum II"], u:"two-sum-ii-input-array-is-sorted"},
+    {c:["Fast & slow","one steps once, one twice; they meet iff there's a cycle","Linked List Cycle"], u:"linked-list-cycle"},
+    {c:["Read / write split","one pointer reads, one writes, overwrite in place","Remove Duplicates"], u:"remove-duplicates-from-sorted-array"},
+    {c:["Move the bottleneck","the smaller side limits you, so move that side","Container With Most Water"], u:"container-with-most-water"},
+    {c:["Fix one, sweep two","pin one element, two-pointer the rest \u2014 drops a dimension","3Sum"], u:"3sum"}
+  ]
+},
+{
+  id:"sliding-window", sec:"Patterns", tab:"Sliding Window", title:"Sliding Window",
+  lede:"A range that only ever moves right. Grow on the right, shrink on the left when it breaks a rule.",
+  note:"Both ends only move forward, so the whole scan is O(n) even though it looks nested.",
+  cols:["Pattern","Rule","Example"],
+  rows:[
+    {c:["Variable window","extend right; when invalid, shrink from the left","Longest Substring No Repeat"], u:"longest-substring-without-repeating-characters"},
+    {c:["Counter inside window","tally what's in the window, check against a target tally","Minimum Window Substring"], u:"minimum-window-substring"},
+    {c:["Fixed window","one in, one out; size never changes","Max Average Subarray"], u:"maximum-average-subarray-i"}
+  ]
+},
+{
+  id:"prefix", sec:"Patterns", tab:"Prefix / Suffix", title:"Prefix / Suffix",
+  lede:"Precompute cumulative results once, then answer each query with arithmetic instead of a loop.",
+  note:"", cols:["Pattern","Rule","Example"],
+  rows:[
+    {c:["Prefix sum","range sum = prefix[j] \u2212 prefix[i] \u2014 one subtraction, no scan","Range Sum Query"], u:"range-sum-query-immutable"},
+    {c:["Two sweeps","sweep left storing products so far, sweep right multiplying in","Product Except Self"], u:"product-of-array-except-self"},
+    {c:["Difference array","adding to a whole range becomes two single-point edits","Flight Bookings"], u:"corporate-flight-bookings"}
+  ]
+},
+{
+  id:"stack-heap", sec:"Patterns", tab:"Stack / Heap", title:"Stack / Heap",
+  lede:"Stack when order of arrival matters. Heap when only the extreme matters.",
+  note:"", cols:["Pattern","Rule","Example"],
+  rows:[
+    {c:["Monotonic stack","keep the stack sorted; pop everything the new element beats","Daily Temperatures"], u:"daily-temperatures"},
+    {c:["Matching pairs","push openers, pop on closers, must match","Valid Parentheses"], u:"valid-parentheses"},
+    {c:["Size-k heap","keep only k elements; the root is the answer","Kth Largest"], u:"kth-largest-element-in-an-array"},
+    {c:["Two heaps","max-heap low half, min-heap high half; median sits at the roots","Median from Stream"], u:"find-median-from-data-stream"}
+  ]
+},
+{
+  id:"binary-search", sec:"Patterns", tab:"Binary Search", title:"Binary Search",
+  lede:"Halve the space each step. Needs a yes/no test that flips exactly once across the range.",
+  note:"The third row is the one most people never think of.",
+  cols:["Pattern","Rule","Example"],
+  rows:[
+    {c:["Plain search","sorted array, find the target","Binary Search"], u:"binary-search"},
+    {c:["Rotated array","one half is always sorted \u2014 work out which, then decide where to go","Search in Rotated Array"], u:"search-in-rotated-sorted-array"},
+    {c:["Search the answer","don't binary-search the array \u2014 binary-search the answer","Koko Eating Bananas"], u:"koko-eating-bananas"}
+  ]
+},
+{
+  id:"tree-graph", sec:"Patterns", tab:"Tree / Graph", title:"Tree / Graph",
+  lede:"Recursion returns answers upward. BFS spreads outward in layers.",
+  note:"BFS, DFS, topological sort and union-find are the four that actually get asked. Dijkstra and MST are much rarer.",
+  cols:["Pattern","Rule","Example"],
+  rows:[
+    {c:["Return value up","each subtree computes its answer and hands it to the parent","Maximum Depth"], u:"maximum-depth-of-binary-tree"},
+    {c:["BFS by layer","the queue's current length is exactly one level","Level Order Traversal"], u:"binary-tree-level-order-traversal"},
+    {c:["Inorder is sorted","inorder traversal of a BST comes out ascending","Validate BST"], u:"validate-binary-search-tree"},
+    {c:["Topological sort","count incoming edges; queue everything at zero, remove, repeat","Course Schedule"], u:"course-schedule"},
+    {c:["Union-Find","merge on adjacency, then ask what root you belong to","Number of Provinces"], u:"number-of-provinces"},
+    {c:["Flood fill","walk and mark visited as you go, so nothing is counted twice","Number of Islands"], u:"number-of-islands"}
+  ]
+},
+{
+  id:"dp", sec:"Patterns", tab:"DP", title:"Dynamic Programming",
+  lede:"Define what dp[i] means in one sentence first. If you can't, you can't write the recurrence.",
+  note:"", cols:["Pattern","Rule","Example"],
+  rows:[
+    {c:["1-D recurrence","dp[i] is built from dp[i\u22121] and dp[i\u22122]","House Robber"], u:"house-robber"},
+    {c:["Grid DP","dp[i][j] comes from above and from the left","Unique Paths"], u:"unique-paths"},
+    {c:["Knapsack","for each item: take it, or don't \u2014 keep the better branch","Coin Change"], u:"coin-change"},
+    {c:["Rolling array","you only read the previous row, so keep one row not the table","\u2014"]},
+    {c:["Iterate backwards","in 0-1 knapsack go right-to-left so you don't reuse an item","Partition Equal Subset"], u:"partition-equal-subset-sum"}
+  ]
+},
+{
+  id:"tricks", sec:"Patterns", tab:"One-offs", title:"One-offs",
+  lede:"Standalone tricks. No family — you either saw it once, or you didn't.",
+  note:"These aren't derivable. Seeing them once is the entire cost.",
+  cols:["Trick","Rule","Example"],
+  rows:[
+    {c:["Boyer\u2013Moore vote","cancel each pair of different elements; the survivor is the majority","Majority Element"], u:"majority-element"},
+    {c:["XOR cancels pairs","a ^ a = 0, so paired values vanish and the loner remains","Single Number"], u:"single-number"},
+    {c:["Mark in place","use a sign flip or slot position as the visited flag \u2014 O(1) space","Numbers Disappeared"], u:"find-all-numbers-disappeared-in-an-array"},
+    {c:["Triple reverse","reverse the whole thing, then reverse each part \u2014 that's a rotation","Rotate Array"], u:"rotate-array"}
+  ]
+},
+
+/* ================= FUNDAMENTALS ================= */
+{
+  id:"sorting", sec:"Fundamentals", tab:"Sorting", title:"Sorting",
+  lede:"You will almost never implement one. You will often be asked to explain one.",
+  note:"Interviews ask how it works, what it costs, and whether it's stable. Practise saying each row out loud \u2014 \u201CI could do the homework but I can't say it\u201D is exactly the gap this table closes.",
+  cols:["Algorithm","Say this","Time / Space"], code:2,
+  rows:[
+    {c:["Merge sort","split in half, sort each half, then merge two sorted lists","n log n / O(n)"]},
+    {c:["Quick sort","pick a pivot, put smaller left and larger right, recurse on both sides","n log n avg, n\u00B2 worst / O(log n)"]},
+    {c:["Heap sort","build a heap, then repeatedly pop the max onto the end","n log n / O(1)"]},
+    {c:["Insertion sort","take each element and slide it into the sorted part behind it","n\u00B2, O(n) if nearly sorted"]},
+    {c:["Counting sort","count how many of each value, then rebuild \u2014 no comparisons at all","O(n + k) / O(k)"]},
+    {c:["Timsort","what Python's sorted() actually uses: merge + insertion, exploits existing runs","n log n, O(n) if sorted"]},
+    {c:["Stability","equal elements keep their original relative order \u2014 matters when you sort by two keys in turn","merge & Tim: stable"]},
+    {c:["Why quick beats merge in practice","in-place so no extra array, small constant factor, cache-friendly","same big-O"]},
+    {c:["Why n log n is the floor","n! possible orderings, each comparison halves them \u2014 so you need log(n!) \u2248 n log n","comparison sorts only"]},
+    {c:["Quickselect","quicksort's partition, but recurse into one side only \u2014 finds the kth without sorting","O(n) average"]},
+    {c:["\u21B3 Pivot choice","median-of-three or random, so an adversarial input can't force the worst case","first-element pivot on sorted input is exactly n\u00B2"]},
+    {c:["\u21B3 Introsort","quicksort that flips to heapsort past a depth limit \u2014 what C++ std::sort does","n log n guaranteed"]},
+    {c:["\u21B3 Dual-pivot quicksort","two pivots, three partitions \u2014 what Java uses for primitive arrays","fewer swaps in practice"]},
+    {c:["\u21B3 Radix sort","sort digit by digit into buckets, no comparisons at all","O(nk), k = number of digits"]},
+    {c:["\u21B3 External sort","data larger than RAM: sort chunks to disk, then k-way merge them","this is how a DB does ORDER BY on a big table"]},
+    {c:["\u21B3 Sorting by two keys","sort by the secondary key first, then the primary \u2014 only works if the sort is stable","that's what stability is actually for"]},
+    {c:["\u21B3 sorted() vs .sort()","sorted returns a new list; .sort() mutates in place and returns None","both are Timsort"]},
+    {c:["\u21B3 Why not merge sort in place","possible, but the constant factor makes it slower than the extra array","theory and practice diverge here"]}
+  ]
+},
+{
+  id:"complexity", sec:"Fundamentals", tab:"Complexity", title:"Complexity",
+  lede:"Nested loops multiply. Sequential loops add. Recursion multiplies by its depth.",
+  note:"Space complexity includes the recursion stack \u2014 people forget this and say O(1) when it's O(n).",
+  cols:["Class","What it means","Typical source"], code:0,
+  rows:[
+    {c:["O(1)","independent of input size","hash lookup, array index, arithmetic"]},
+    {c:["O(log n)","halve the problem each step","binary search, balanced tree height"]},
+    {c:["O(n)","touch each element a constant number of times","one pass, two pointers, sliding window"]},
+    {c:["O(n log n)","n things, each costing log n \u2014 or a sort","sorting, heap of n items"]},
+    {c:["O(n\u00B2)","every pair","nested loops, brute-force 2Sum"]},
+    {c:["O(2\u207F)","every subset","subsets, unpruned recursion"]},
+    {c:["O(n!)","every ordering","permutations, brute-force TSP"]},
+    {c:["Amortised O(1)","occasionally expensive, cheap on average","list append \u2014 the doubling resize spreads out"]},
+    {c:["Reading a loop","how many times does the inner body run in total?","two pointers look nested but are O(n)"]},
+    {c:["Space includes the stack","recursion depth counts as memory","DFS on n nodes is O(n) space"]},
+    {c:["\u21B3 O vs \u0398 vs \u03A9","upper bound / tight bound / lower bound","people say O and almost always mean \u0398"]},
+    {c:["\u21B3 Best / average / worst","quicksort is n log n average but n\u00B2 worst \u2014 say which one you mean","hash lookup is O(1) average, O(n) worst"]},
+    {c:["\u21B3 Master theorem","T(n) = aT(n/b) + f(n): compare n^(log_b a) against f(n), the bigger one wins","merge sort: a=2, b=2, f=n \u2192 tie \u2192 n log n"]},
+    {c:["\u21B3 Recursion tree","work per level \u00D7 number of levels, summed","the intuition the master theorem formalises"]},
+    {c:["\u21B3 Amortised vs average","amortised is a guarantee across a sequence; average is a probabilistic claim","different kinds of promise"]},
+    {c:["\u21B3 Why doubling gives O(1)","total copying across n appends sums to under 2n","geometric series, not hand-waving"]},
+    {c:["\u21B3 Log base doesn't matter","changing base is a constant factor, which big-O drops","log\u2082 and log\u2081\u2080 are the same class"]},
+    {c:["\u21B3 Pseudo-polynomial","knapsack's O(nW) looks polynomial but W is exponential in its number of bits","this is why knapsack is still NP-hard"]},
+    {c:["\u21B3 P vs NP in one line","P = solvable fast; NP = checkable fast; nobody knows if they're the same","NP-hard: at least as hard as everything in NP"]}
+  ]
+},
+{
+  id:"structures", sec:"Fundamentals", tab:"Data Structures", title:"Data Structures",
+  lede:"Every structure is a trade: what it makes fast, and what it gives up to get there.",
+  note:"The comparison questions (array vs linked list, BST vs hash) come up more than the structures themselves.",
+  cols:["Structure","Say this","Trade-off"],
+  rows:[
+    {c:["Array","contiguous memory, so the address is arithmetic","index O(1), insert/delete O(n)"]},
+    {c:["Linked list","each node points at the next, so nothing is contiguous","insert O(1) if you hold the node, index O(n)"]},
+    {c:["Hash table","hash the key into a bucket index \u2014 compute the location instead of searching","O(1) average, O(n) if everything collides"]},
+    {c:["\u2014 collisions","chaining hangs a list off the bucket; open addressing probes for the next free slot","both degrade as it fills up"]},
+    {c:["\u2014 why it resizes","when load factor gets high, collisions rise, so it doubles and rehashes","that resize is the amortised cost"]},
+    {c:["BST","left subtree smaller, right larger \u2014 inorder walk comes out sorted","O(log n) if balanced, O(n) if it degenerates to a list"]},
+    {c:["Balanced BST","AVL / red-black rotate on insert to keep the height at log n","guaranteed log n, more work per write"]},
+    {c:["Heap","a complete tree where every parent beats its children","min/max O(1), arbitrary lookup O(n)"]},
+    {c:["Trie","one node per character, shared prefixes share the path","prefix queries O(length), heavy on memory"]},
+    {c:["Stack / Queue","LIFO vs FIFO \u2014 which end you take from","both O(1) push and pop"]},
+    {c:["Hash vs BST","hash is faster but unordered; BST is ordered so it can do ranges and nearest","need min/max/range \u2192 tree, not hash"]},
+    {c:["Array vs linked list in practice","arrays usually win even where linked lists look better on paper","cache locality \u2014 contiguous memory prefetches"]},
+    {c:["\u21B3 A good hash function","spreads uniformly, runs fast, and is deterministic within a run","Python salts str hashing per process \u2014 don't persist a hash"]},
+    {c:["\u21B3 Load factor","entries \u00F7 buckets; past ~0.75 collisions climb, so it doubles and rehashes","that rehash is the amortised cost"]},
+    {c:["\u21B3 Probing variants","linear probing clusters; quadratic and double hashing spread the damage","open addressing degrades sharply when nearly full"]},
+    {c:["\u21B3 Deleting under open addressing","you must leave a tombstone, or the probe chain breaks and lookups miss","a subtle bug people don't anticipate"]},
+    {c:["\u21B3 B-tree vs B+tree","B+ keeps all records in the leaves and links leaves together","that leaf chain is what makes range scans cheap"]},
+    {c:["\u21B3 Why B+tree for disk","node = one page, high fanout, so depth 3\u20134 covers millions of rows","the cost model is disk reads, not comparisons"]},
+    {c:["\u21B3 AVL vs red-black","AVL balances more strictly (faster reads); RB rotates less (faster writes)","most standard libraries ship red-black"]},
+    {c:["\u21B3 Skip list","probabilistic express lanes instead of rotations \u2014 much simpler to implement","Redis sorted sets use one"]},
+    {c:["\u21B3 Bloom filter","bit array plus k hashes: \u201Cdefinitely not present\u201D or \u201Cprobably present\u201D","false positives yes, false negatives never \u2014 and you can't delete"]},
+    {c:["\u21B3 LRU cache","hash map for lookup plus a doubly linked list for order \u2014 O(1) get and put","the classic \u201Ccombine two structures\u201D question"]},
+    {c:["\u21B3 Union-Find optimisations","path compression plus union by rank gives near-constant amortised time","without both it degenerates to a linked list"]},
+    {c:["\u21B3 Circular buffer","fixed array with head and tail indices \u2014 a bounded queue with zero allocation","used everywhere in embedded and streaming"]},
+    {c:["\u21B3 Why dicts are ordered now","CPython 3.7+ guarantees insertion order as a side effect of the compact layout","a language guarantee, not a hash property"]}
+  ]
+},
+{
+  id:"memory", sec:"Fundamentals", tab:"Memory & Runtime", title:"Memory & Runtime",
+  lede:"Your C and assembly background is real leverage here — this is the layer most candidates can't talk about.",
+  note:"Hardware-adjacent companies ask this. So do good interviewers when they want to see how deep you go.",
+  cols:["Concept","Say this","Why it matters"],
+  rows:[
+    {c:["Stack vs heap","stack is automatic and LIFO per call; heap is manual/GC'd and lives as long as it's referenced","deep recursion overflows the stack, not the heap"]},
+    {c:["Stack frame","each call pushes locals, arguments and the return address","recursion depth = frame count"]},
+    {c:["Pointer / reference","a variable holding an address rather than the value itself","two names can point at one object"]},
+    {c:["Python's model","every name is a reference to an object; assignment rebinds the name, it doesn't copy","b = a then a.append() changes what b sees"]},
+    {c:["Mutable vs immutable","list/dict/set mutate in place; int/str/tuple make a new object","this is what \u201Cpass by value or reference\u201D really turns into"]},
+    {c:["Shallow vs deep copy","shallow copies the outer container, inner objects are still shared","copy.deepcopy() when nesting matters"]},
+    {c:["Mutable default arg","def f(x=[]) creates that list once, at definition, and reuses it forever","use None and build inside"]},
+    {c:["Cache locality","contiguous memory gets prefetched; scattered pointers cause cache misses","why arrays beat linked lists in practice"]},
+    {c:["Reference counting + GC","CPython frees at refcount zero, with a cycle collector for the loops it misses","circular references need the collector"]},
+    {c:["The GIL","one thread runs Python bytecode at a time","threads help with I/O waits, not CPU work \u2014 use processes for that"]},
+    {c:["Why Python is slow","interpreted bytecode, every value is a boxed object, dynamic dispatch on each operation","hot loops go to NumPy or C"]},
+    {c:["\u21B3 Alignment and padding","fields sit on natural boundaries, so structs get padding \u2014 reorder them to shrink","classic C interview question"]},
+    {c:["\u21B3 Endianness","byte order within a word; only visible at protocol and file boundaries","network byte order is big-endian"]},
+    {c:["\u21B3 Fragmentation","free memory exists but not contiguously, so a large allocation still fails","why long-running allocators need care"]},
+    {c:["\u21B3 Copy-on-write","fork shares pages read-only until one side writes, then it copies that page","makes fork cheap; also why a forked worker's memory grows over time"]},
+    {c:["\u21B3 Interning","small ints and short strings are shared objects","this is why `is` sometimes appears to work on numbers"]},
+    {c:["\u21B3 Leaks in a GC language","an unwanted reference keeps the object alive \u2014 caches, listeners, closures","GC frees unreachable, not unwanted"]},
+    {c:["\u21B3 Weak reference","points at an object without keeping it alive","caches that shouldn't prevent collection"]},
+    {c:["\u21B3 __slots__","fixes the attribute set and drops the per-instance dict","real memory savings when you make millions of objects"]},
+    {c:["\u21B3 False sharing","two cores writing different variables that share a cache line, invalidating each other","pad them apart"]},
+    {c:["\u21B3 Stack size","typically 1\u20138 MB per thread \u2014 that's what deep recursion runs out of","not the same limit as Python's frame counter"]}
+  ]
+},
+{
+  id:"recursion", sec:"Fundamentals", tab:"Recursion", title:"Recursion",
+  lede:"Trust that the recursive call works, and only write the one step in front of you.",
+  note:"The commonest bug isn't the logic \u2014 it's a base case that never fires, or one that returns the wrong thing.",
+  cols:["Concept","Say this","Watch out"],
+  rows:[
+    {c:["Base case","the smallest input you can answer without recursing","must be reachable from every path"]},
+    {c:["The leap of faith","assume the recursive call is already correct; write only your own step","don't try to trace the whole tree in your head"]},
+    {c:["Call stack limit","Python defaults to about 1000 frames","deep linked lists blow it \u2014 go iterative"]},
+    {c:["Memoisation","cache results by argument so each subproblem is computed once","turns exponential into polynomial"]},
+    {c:["Memo vs tabulation","top-down recursion with a cache, vs bottom-up filling a table","same recurrence, opposite direction"]},
+    {c:["Tail recursion","the recursive call is the very last thing \u2014 some languages optimise it away","Python does not; it still grows the stack"]},
+    {c:["Recursion \u2192 iteration","any recursion becomes a loop plus an explicit stack","that's all the runtime was doing for you"]},
+    {c:["Backtracking","choose, recurse, then undo the choice","forgetting to undo is the classic bug"]},
+    {c:["\u21B3 Branching \u00D7 depth","two recursive calls at depth n is 2\u207F nodes \u2014 that's where exponential comes from","pruning cuts branches, memoisation cuts repeats"]},
+    {c:["\u21B3 The memo key","must capture the entire state the answer depends on","miss a parameter and you cache a wrong answer under the right key"]},
+    {c:["\u21B3 Divide and conquer vs DP","D&C subproblems are disjoint; DP's overlap, which is why caching pays","merge sort vs Fibonacci"]},
+    {c:["\u21B3 Greedy vs DP","greedy takes the local best and never reconsiders \u2014 it needs a proof, DP doesn't","coin change is greedy for some coin sets and not others"]},
+    {c:["\u21B3 setrecursionlimit","raises Python's own counter, not the real C stack underneath","raise it too far and you segfault instead of getting an exception"]},
+    {c:["\u21B3 Mutual recursion","two functions calling each other \u2014 same stack rules apply","parsers do this constantly"]},
+    {c:["\u21B3 Manual tail-call removal","a while loop that reassigns the parameters is the same computation","how you rewrite a recursion that's too deep"]}
+  ]
+},
+{
+  id:"oop", sec:"Fundamentals", tab:"OOP", title:"OOP",
+  lede:"Four words get asked by name — encapsulation, inheritance, polymorphism, abstraction. Have a one-liner for each.",
+  note:"Java made you learn the strict version; Python is the loose version of the same ideas. Knowing where they differ is itself a good answer.",
+  cols:["Concept","Say this","Watch out"],
+  rows:[
+    {c:["Class vs object","the class is the blueprint, the object is one thing built from it","class attributes are shared across all instances"]},
+    {c:["Encapsulation","keep the internal state private and expose a small interface","Python has no real private \u2014 _x is convention, __x just name-mangles"]},
+    {c:["Inheritance","a subclass gets the parent's behaviour and can replace parts of it","deep hierarchies get brittle fast"]},
+    {c:["Polymorphism","the same call does different things depending on the object behind it","this is what lets you swap implementations"]},
+    {c:["Abstraction","expose what it does, hide how it does it","the other three exist to serve this one"]},
+    {c:["Interface vs abstract class","interface is a contract only; abstract class is a contract plus shared code","Python uses ABC, or just duck typing"]},
+    {c:["Composition vs inheritance","has-a instead of is-a \u2014 hold the object rather than inherit from it","prefer composition; it's the standard answer and the right one"]},
+    {c:["Duck typing","Python doesn't check the type, only whether the method exists","no interface needed \u2014 this is the big Java\u2192Python shift"]},
+    {c:["self / this","the instance the method was called on, passed in explicitly in Python","Python makes it a parameter; Java hides it"]},
+    {c:["static / class / instance method","no instance at all / receives the class / receives the instance","@staticmethod vs @classmethod vs plain def"]},
+    {c:["Overriding vs overloading","overriding replaces a parent method; overloading is same name, different signature","Python has no real overloading \u2014 use default args"]},
+    {c:["MRO / diamond problem","with multiple inheritance, which parent wins? Python resolves it left to right, C3 linearisation","Class.__mro__ shows the order"]},
+    {c:["Everything is an object","in Python, functions and classes are objects too \u2014 you can pass them around","that's what makes decorators possible"]},
+    {c:["\u21B3 super()","follows the MRO, not simply \u201Cthe parent\u201D","in multiple inheritance that distinction is the whole game"]},
+    {c:["\u21B3 Mixin","a small class contributing one behaviour, designed to be combined not instantiated","how Python does what interfaces do in Java"]},
+    {c:["\u21B3 ABC / abstractmethod","instantiation fails until every abstract method is implemented","the enforced version of duck typing"]},
+    {c:["\u21B3 Operator overloading","__eq__, __lt__, __len__, __repr__ hook your class into built-in syntax","len(obj) and obj1 == obj2 become yours"]},
+    {c:["\u21B3 __eq__ and __hash__","override one and you must handle the other, or dict/set behaviour breaks","defining __eq__ alone makes the object unhashable"]},
+    {c:["\u21B3 property","a getter that reads like a plain attribute","add validation without changing a single caller"]},
+    {c:["\u21B3 Descriptor","the protocol property, classmethod and staticmethod are all built on","__get__ / __set__ on a class attribute"]},
+    {c:["\u21B3 Metaclass","the class of a class \u2014 it controls how classes get created","ORMs use it; you almost never need to write one"]},
+    {c:["\u21B3 Mutable class attribute","a list defined on the class is shared by every instance","same trap as the mutable default argument"]},
+    {c:["\u21B3 __repr__ vs __str__","repr is for you when debugging, str is for the user","define repr at minimum"]}
+  ]
+},
+{
+  id:"principles", sec:"Fundamentals", tab:"Design Principles", title:"Design Principles",
+  lede:"These come up in code review and system design more than in coding rounds — but by name, so know the names.",
+  note:"SOLID is the one you'll be asked to recite. The rest are the vocabulary people use when they critique a design.",
+  cols:["Principle","Say this","In practice"],
+  rows:[
+    {c:["S \u2014 Single Responsibility","a class should have one reason to change","if you say \u201Cand\u201D describing it, split it"]},
+    {c:["O \u2014 Open / Closed","open to extension, closed to modification","add a new subclass or strategy rather than editing the switch"]},
+    {c:["L \u2014 Liskov Substitution","a subclass must work anywhere the parent works","a Square that breaks setWidth is the classic violation"]},
+    {c:["I \u2014 Interface Segregation","many small interfaces beat one fat one","don't force a class to implement methods it ignores"]},
+    {c:["D \u2014 Dependency Inversion","depend on the abstraction, not the concrete class","pass the interface in; don't new it up inside"]},
+    {c:["Dependency injection","hand a class its dependencies instead of building them internally","this is what makes it testable \u2014 you can pass a fake"]},
+    {c:["Coupling / cohesion","low coupling between modules, high cohesion inside one","if changing A forces changing B, they're coupled"]},
+    {c:["DRY","one piece of knowledge, one place","but duplicated code that changes for different reasons isn't duplication"]},
+    {c:["YAGNI","don't build for a requirement you don't have yet","the counterweight to over-engineering"]},
+    {c:["Law of Demeter","talk to your friends, not your friends' friends","a.b().c().d() is the smell"]},
+    {c:["Separation of concerns","each layer does one kind of job","the reason MVC exists"]},
+    {c:["\u21B3 IoC vs DI","inversion of control is the idea; dependency injection is one way to do it","the framework calls you, not the other way round"]},
+    {c:["\u21B3 Composition root","one place near the entry point where everything gets wired together","everywhere else just receives what it needs"]},
+    {c:["\u21B3 Tell, don't ask","tell an object to do something rather than pulling its state out and deciding for it","getters everywhere are the smell"]},
+    {c:["\u21B3 Hexagonal / ports & adapters","domain logic in the middle, everything external behind an interface","swap the database or the transport without touching the core"]},
+    {c:["\u21B3 Fail fast","validate at the boundary and blow up immediately on bad input","a late failure is much harder to trace"]},
+    {c:["\u21B3 Idempotent design","make operations safe to repeat, because retries will happen","the distributed-systems version of DRY"]},
+    {c:["\u21B3 Least astonishment","behave the way a reader would guess from the name","clever surprises cost more than they save"]},
+    {c:["\u21B3 CQRS","separate the write model from the read model when their shapes diverge","overkill until it isn't"]}
+  ]
+},
+{
+  id:"patterns-gof", sec:"Fundamentals", tab:"Design Patterns", title:"Design Patterns",
+  lede:"Three families: creational (how objects get made), structural (how they're composed), behavioural (how they talk).",
+  note:"You've used most of these already without the names \u2014 the interview value is being able to name what you did. The right-hand column is where to look for one you've actually touched.",
+  cols:["Pattern","Say this","You've seen it in"],
+  rows:[
+    {c:["Singleton \u00B7 creational","one instance for the whole program, with a global access point","DB connection pools, loggers \u2014 but it's global state, hard to test"]},
+    {c:["Factory \u00B7 creational","a function decides which concrete class to build, callers don't","parsers picking a handler by file type"]},
+    {c:["Builder \u00B7 creational","construct step by step when there are many optional parameters","query builders, chained .with().with().build()"]},
+    {c:["Strategy \u00B7 behavioural","swap the algorithm at runtime by passing a function or object in","sorted(key=...) is strategy \u2014 you pass the comparison in"]},
+    {c:["Observer \u00B7 behavioural","subscribers register, and all get notified when the subject changes","addEventListener, pub/sub, React state updates"]},
+    {c:["Decorator \u00B7 structural","wrap an object to add behaviour without touching the original","Python's @decorator, Express middleware"]},
+    {c:["Adapter \u00B7 structural","translate one interface into the one your code expects","wrapping a third-party SDK behind your own interface"]},
+    {c:["Facade \u00B7 structural","one simple front door over a complicated subsystem","a service class hiding four internal calls"]},
+    {c:["Proxy \u00B7 structural","stand in front of an object to add caching, lazy loading or access control","ORM lazy-loaded relations"]},
+    {c:["Command \u00B7 behavioural","wrap an action as an object so you can queue it, log it or undo it","job queues, undo stacks"]},
+    {c:["Iterator \u00B7 behavioural","walk a collection without exposing how it's stored","Python's __iter__ / yield \u2014 built into the language"]},
+    {c:["Template method \u00B7 behavioural","parent fixes the sequence of steps, subclasses fill in individual steps","test setUp / tearDown"]},
+    {c:["MVC","separate the data, the presentation and the thing that coordinates them","not a GoF pattern, but always comes up"]},
+    {c:["When not to use one","reaching for a pattern before you have the problem is over-engineering","YAGNI beats pattern-matching"]},
+    {c:["\u21B3 State \u00B7 behavioural","behaviour changes by swapping an internal state object, not by a switch statement","order lifecycle: draft \u2192 paid \u2192 shipped"]},
+    {c:["\u21B3 Chain of responsibility \u00B7 behavioural","pass the request along until something handles it","Express / Koa middleware is exactly this"]},
+    {c:["\u21B3 Composite \u00B7 structural","treat a single item and a group of items through the same interface","file system trees, UI component trees"]},
+    {c:["\u21B3 Flyweight \u00B7 structural","share one immutable instance across many users instead of copying","Python's interned small ints"]},
+    {c:["\u21B3 Bridge \u00B7 structural","split abstraction from implementation so each can vary independently","one API over several storage backends"]},
+    {c:["\u21B3 Prototype \u00B7 creational","clone an existing configured object instead of building a new one","copy.deepcopy of a template"]},
+    {c:["\u21B3 Mediator \u00B7 behavioural","components talk through a hub rather than to each other directly","a Redux store, an event bus"]},
+    {c:["\u21B3 Memento \u00B7 behavioural","capture state so it can be restored later, without exposing internals","undo, checkpoints"]},
+    {c:["\u21B3 Visitor \u00B7 behavioural","add a new operation across a type hierarchy without editing those classes","AST walkers, linters"]},
+    {c:["\u21B3 Repository","hide data access behind something that looks like a collection","swap the ORM without touching business logic"]},
+    {c:["\u21B3 Unit of work","batch up changes and commit them together as one transaction","what a session or a DB transaction gives you"]},
+    {c:["\u21B3 Anti-patterns","god object, singleton abuse, anemic domain model, premature abstraction","naming one of these is a strong signal"]}
+  ]
+},
+
+/* ================= SYSTEMS ================= */
+{
+  id:"concurrency", sec:"Systems", tab:"Concurrency", title:"Concurrency",
+  lede:"Concurrency is interleaving; parallelism is actually at the same time. Most \u201Casync\u201D code is the first one.",
+  note:"You work in Node, so the event loop question is close to guaranteed. It's also the one where knowing C helps \u2014 you can explain what the thread is actually doing.",
+  cols:["Concept","Say this","Watch out"],
+  rows:[
+    {c:["Process vs thread","processes have separate memory; threads share it inside one process","sharing is why threads are fast and why they're dangerous"]},
+    {c:["Race condition","two threads touch shared state and the result depends on who got there first","classic: read-modify-write on a counter"]},
+    {c:["Mutex vs semaphore","mutex = one holder at a time; semaphore = up to n holders","a mutex is a semaphore with n = 1"]},
+    {c:["Deadlock","two holders each waiting on what the other holds","four conditions: mutual exclusion, hold-and-wait, no preemption, circular wait \u2014 break any one"]},
+    {c:["Atomic operation","completes fully or not at all; nothing can observe it half-done","that's what makes it safe without a lock"]},
+    {c:["Thread pool","reuse a fixed set of threads instead of spawning per task","thread creation is expensive; the pool bounds it"]},
+    {c:["Event loop","one thread with a queue of callbacks \u2014 it never blocks, it registers and moves on","Node and Python asyncio both work this way"]},
+    {c:["async / await","syntax for yielding control while you wait on I/O, on a single thread","one CPU-bound line blocks the entire loop"]},
+    {c:["Node is single-threaded","your JS runs on one thread; the I/O underneath is handled by libuv's pool","so CPU work needs worker threads or a separate process"]},
+    {c:["Python's GIL consequence","threads for I/O waits, processes for CPU work","threading won't speed up a compute loop"]},
+    {c:["Blocking vs non-blocking I/O","blocking parks the thread until data arrives; non-blocking returns immediately and notifies later","epoll / kqueue is how the OS does the notifying"]},
+    {c:["\u21B3 CAS","compare-and-swap: atomically write only if the value is still what you read","the primitive every lock-free structure is built on"]},
+    {c:["\u21B3 ABA problem","the value went A\u2192B\u2192A, so CAS succeeds even though things changed underneath","fix with a version counter alongside the pointer"]},
+    {c:["\u21B3 Happens-before","the ordering guarantee that makes one thread's write visible to another","without it the compiler and CPU may reorder your code"]},
+    {c:["\u21B3 volatile vs atomic","volatile gives visibility; atomic gives visibility plus indivisibility","volatile alone does not make i++ safe"]},
+    {c:["\u21B3 Spinlock vs blocking lock","spin burns CPU waiting; blocking parks the thread and pays a context switch","spin only when the wait is shorter than a switch"]},
+    {c:["\u21B3 Read-write lock","many concurrent readers, or one exclusive writer","great for read-heavy state; writers can starve"]},
+    {c:["\u21B3 Condition variable","wait until some predicate becomes true, without spinning on it","always re-check the predicate in a loop \u2014 spurious wakeups"]},
+    {c:["\u21B3 Producer\u2013consumer","a bounded queue between them; the bound is the backpressure","unbounded queues hide the problem until you run out of memory"]},
+    {c:["\u21B3 Thread-safe vs reentrant","safe under concurrent calls, vs safe to re-enter from the same thread mid-call","a recursive lock is what makes reentrancy work"]},
+    {c:["\u21B3 Actor model","no shared memory at all \u2014 isolated actors passing messages","Erlang and Akka; removes data races by construction"]},
+    {c:["\u21B3 asyncio internals","a coroutine wrapped in a task, driven by the loop; await yields control back","if a coroutine never awaits, it hogs the loop"]},
+    {c:["\u21B3 Microtask vs macrotask","in Node, promise callbacks drain fully before the next timer fires","this is what \u201Cwhy did this log order surprise me\u201D questions are testing"]},
+    {c:["\u21B3 Backpressure","when the consumer is slower, signal upstream to slow down instead of buffering forever","streams have this built in; ad-hoc queues don't"]}
+  ]
+},
+{
+  id:"http", sec:"Systems", tab:"HTTP & API", title:"HTTP & API",
+  lede:"Backend rounds ask this even when the coding round was pure algorithms.",
+  note:"You build APIs at work, so this table is describing things you already do \u2014 the gap is vocabulary, not knowledge.",
+  cols:["Concept","Say this","Watch out"],
+  rows:[
+    {c:["GET vs POST","GET reads and shouldn't change anything; POST creates or acts","GET params sit in the URL \u2014 logged, cached, shareable"]},
+    {c:["Idempotent","calling it twice leaves the same state as calling it once","GET / PUT / DELETE yes, POST no \u2014 this is why retries need care"]},
+    {c:["Status codes","2xx worked, 3xx go elsewhere, 4xx you got it wrong, 5xx we got it wrong","401 = who are you; 403 = I know who you are and no"]},
+    {c:["REST","resources are nouns in the URL, actions are the HTTP verbs","/users/3/delete is not REST; DELETE /users/3 is"]},
+    {c:["Stateless","each request carries everything needed; the server keeps no per-client memory","that's what lets you put five servers behind a load balancer"]},
+    {c:["Cookie session vs JWT","session = server holds the state and the cookie is a pointer; JWT = the token carries the claims","JWTs are hard to revoke before expiry"]},
+    {c:["CORS","the browser blocks cross-origin calls unless the server sends headers allowing it","it's a browser rule, not a server security feature"]},
+    {c:["HTTPS / TLS","asymmetric keys to agree a shared secret, then symmetric encryption for the traffic","the certificate proves who the server is"]},
+    {c:["Caching headers","Cache-Control says how long; ETag lets the client ask \u201Cchanged since this version?\u201D","304 = you already have it"]},
+    {c:["Rate limiting","cap requests per client per window \u2014 token bucket or sliding window","429 is the status code"]},
+    {c:["WebSocket vs polling","polling asks repeatedly; a WebSocket keeps one connection open both ways","use SSE if you only need server\u2192client"]},
+    {c:["\u21B3 HTTP/1.1 \u2192 2 \u2192 3","1.1 one request at a time per connection; 2 multiplexes over one; 3 runs on QUIC over UDP","h2 still suffers TCP head-of-line blocking; h3 is why QUIC exists"]},
+    {c:["\u21B3 Keep-alive","reuse the TCP connection across requests instead of handshaking each time","the handshake is often more expensive than the request"]},
+    {c:["\u21B3 CORS preflight","a non-simple request sends an OPTIONS first to ask permission","custom headers and non-form content types trigger it"]},
+    {c:["\u21B3 CSRF vs XSS","CSRF makes the browser send your cookie somewhere; XSS runs attacker code in your page","SameSite cookies address the first; escaping addresses the second"]},
+    {c:["\u21B3 SameSite","Lax/Strict/None controls whether the cookie rides along on cross-site requests","None requires Secure"]},
+    {c:["\u21B3 OAuth2 authorisation code + PKCE","redirect to the provider, get a short code back, exchange it server-side for a token","PKCE is what makes it safe without a client secret"]},
+    {c:["\u21B3 Access vs refresh token","short-lived access token, long-lived refresh token used only to mint new ones","rotate refresh tokens and detect reuse"]},
+    {c:["\u21B3 Retry with backoff and jitter","exponential delay plus randomness, so retries don't synchronise into a stampede","jitter is the part people leave out"]},
+    {c:["\u21B3 Circuit breaker","after N failures, stop calling the dependency for a while and fail fast","stops one slow service from exhausting all your threads"]},
+    {c:["\u21B3 Idempotency key","client sends a unique key; server dedupes retries of the same POST","how payment APIs make POST safe to retry"]},
+    {c:["\u21B3 REST vs GraphQL vs gRPC","fixed resources / client picks the fields / binary contract-first RPC","GraphQL moves the N+1 problem to your resolvers"]},
+    {c:["\u21B3 Pagination","offset is simple but drifts and slows on deep pages; cursor is stable and scales","cursor for infinite scroll, offset for page numbers"]}
+  ]
+},
+{
+  id:"db", sec:"Systems", tab:"Databases", title:"Databases",
+  lede:"Indexes and transactions are the two that get asked. Everything else is bonus.",
+  note:"\u201CWhy is this query slow\u201D is a very common real question, and the answer is nearly always the index.",
+  cols:["Concept","Say this","Watch out"],
+  rows:[
+    {c:["ACID","atomic, consistent, isolated, durable \u2014 a transaction either fully happens or doesn't","isolation is the one with levels and trade-offs"]},
+    {c:["Index","a sorted side structure (usually a B+tree) so lookup is log n instead of a full scan","every index makes writes slower"]},
+    {c:["Why B+tree not hash","it keeps things ordered, so it also serves range queries and ORDER BY","hash indexes only do exact equality"]},
+    {c:["When an index is ignored","function applied to the column, leading wildcard LIKE '%x', or low cardinality","WHERE YEAR(created) = 2026 skips the index"]},
+    {c:["Composite index order","leftmost prefix rule \u2014 (a,b) helps WHERE a, and WHERE a AND b, but not WHERE b alone","column order is a design decision"]},
+    {c:["Joins","inner keeps matches only; left keeps everything on the left","a left join plus a WHERE on the right table silently becomes an inner join"]},
+    {c:["Isolation levels","read uncommitted \u2192 committed \u2192 repeatable read \u2192 serializable, each blocking one more anomaly","dirty read, non-repeatable read, phantom read"]},
+    {c:["Optimistic vs pessimistic lock","optimistic checks a version at write time; pessimistic locks the row up front","optimistic wins when conflicts are rare"]},
+    {c:["N+1 queries","one query for the list, then one more per row \u2014 death by a thousand round trips","fix with a join or an eager load"]},
+    {c:["Normalisation","split data so each fact lives in one place; denormalise when reads dominate","normalise for writes, denormalise for reads"]},
+    {c:["SQL vs NoSQL","relational gives you joins and transactions; document/KV gives you scale and a loose schema","\u201Cit depends on the access pattern\u201D is the real answer"]},
+    {c:["Sharding vs replication","sharding splits the data across machines; replication copies it","replicas help reads, shards help writes"]},
+    {c:["CAP","under a network partition you choose consistency or availability","partition tolerance isn't optional in a real network"]},
+    {c:["\u21B3 MVCC","readers see a snapshot instead of blocking on writers \u2014 each row keeps versions","this is why Postgres readers don't block writers"]},
+    {c:["\u21B3 WAL","write the change to an append-only log first, then apply it","that log is what durability and replication are both built on"]},
+    {c:["\u21B3 Covering index","the index contains every column the query needs, so it never touches the table","EXPLAIN calls this an index-only scan"]},
+    {c:["\u21B3 EXPLAIN","shows the plan: sequential scan, index scan, join method, estimated rows","a wildly wrong row estimate means stale statistics"]},
+    {c:["\u21B3 Selectivity","how much of the table a condition eliminates","low selectivity means the planner correctly ignores your index"]},
+    {c:["\u21B3 Gap / next-key locks","lock the range between rows, not just the rows, to stop phantom inserts","how repeatable read blocks phantoms in InnoDB"]},
+    {c:["\u21B3 Connection pooling","reuse a fixed set of connections; each one costs real memory on the server","a serverless app without a pooler exhausts connections fast"]},
+    {c:["\u21B3 Read replica lag","async replication means a read right after a write can miss it","read-your-own-writes needs to hit the primary"]},
+    {c:["\u21B3 Two-phase commit","prepare everyone, then commit everyone \u2014 blocks if the coordinator dies","why people avoid distributed transactions"]},
+    {c:["\u21B3 Saga","a chain of local transactions, each with a compensating undo","the practical alternative to 2PC"]},
+    {c:["\u21B3 Idempotency at the data layer","a unique key on the natural identifier, so a retried insert conflicts instead of duplicating","cheaper than application-level dedupe"]},
+    {c:["\u21B3 Partition vs shard","partitioning splits a table within one database; sharding splits across machines","partitioning is a query optimisation, sharding is a scaling decision"]},
+    {c:["\u21B3 Hot partition","one shard key value takes most of the traffic","choosing the shard key is the whole design"]}
+  ]
+},
+{
+  id:"os-net", sec:"Systems", tab:"OS & Network", title:"OS & Network",
+  lede:"Your C and assembly background pays off here — most candidates with two years can't talk about this layer at all.",
+  note:"Heavily asked in Chinese interviews and at hardware-adjacent companies. Lighter in US product interviews, but it never hurts.",
+  cols:["Concept","Say this","Watch out"],
+  rows:[
+    {c:["Process vs thread vs coroutine","separate memory / shared memory, OS-scheduled / same thread, you yield voluntarily","coroutines are cheap because the OS isn't involved"]},
+    {c:["Context switch","save one thread's registers and stack pointer, load another's","cheap between threads, expensive between processes"]},
+    {c:["Virtual memory","each process sees its own address space; the MMU maps pages to real memory","that's why a bad pointer segfaults instead of corrupting others"]},
+    {c:["Paging","memory is handed out in fixed-size pages; unused pages can be swapped to disk","a page fault is a disk read \u2014 orders of magnitude slower"]},
+    {c:["Cache hierarchy","L1/L2/L3 then RAM then disk, each roughly 10\u2013100\u00D7 slower than the last","this is why contiguous arrays beat pointer chasing"]},
+    {c:["TCP vs UDP","TCP is a connection with ordering and retransmission; UDP just fires packets","video and games take UDP and handle loss themselves"]},
+    {c:["Three-way handshake","SYN, SYN-ACK, ACK \u2014 both sides confirm they can send and receive","teardown is four packets, not three"]},
+    {c:["DNS","turns a name into an IP, walking a cache chain up to the root","the first thing that happens when you type a URL"]},
+    {c:["What happens when you type a URL","DNS \u2192 TCP handshake \u2192 TLS handshake \u2192 HTTP request \u2192 response \u2192 render","the classic open-ended question; go as deep as they let you"]},
+    {c:["select / poll / epoll","how one thread watches thousands of sockets; epoll scales because it doesn't rescan them all","this is the engine under every event loop"]},
+    {c:["\u21B3 TLB","a cache of recent page-table lookups, so address translation isn't a memory read every time","a TLB miss costs a page-table walk"]},
+    {c:["\u21B3 User vs kernel mode","a syscall traps into the kernel and back \u2014 that boundary crossing costs","why batching syscalls matters"]},
+    {c:["\u21B3 fork and copy-on-write","the child shares the parent's pages until either one writes","why fork is cheap and why forked workers slowly diverge in memory"]},
+    {c:["\u21B3 Zombie vs orphan","zombie has exited but nobody read its status; orphan's parent died and init adopts it","a zombie leak means you never called wait()"]},
+    {c:["\u21B3 File descriptor","a small integer indexing the process's open-file table","\u201Ctoo many open files\u201D is a leak of these"]},
+    {c:["\u21B3 Signals","asynchronous notifications; SIGTERM asks nicely, SIGKILL can't be caught","graceful shutdown means handling SIGTERM"]},
+    {c:["\u21B3 TIME_WAIT","the closing side holds the socket ~2\u00D7MSL so stray packets can't confuse a new connection","thousands of these means you're opening connections you should reuse"]},
+    {c:["\u21B3 Nagle's algorithm","batches small writes to avoid tiny packets \u2014 adds latency","TCP_NODELAY turns it off for interactive traffic"]},
+    {c:["\u21B3 Congestion control","slow start ramps up, then additive increase and multiplicative decrease on loss","why throughput sawtooths"]},
+    {c:["\u21B3 MTU and fragmentation","packets above the path MTU get fragmented or dropped","VPNs and tunnels shrink the usable MTU"]},
+    {c:["\u21B3 L4 vs L7 load balancer","L4 routes by IP and port; L7 reads the request and can route by path or header","L7 costs more and can do far more"]},
+    {c:["\u21B3 NAT","many private addresses share one public one, mapped by port","why inbound connections need port forwarding or a relay"]}
+  ]
+},
+{
+  id:"pyspec", sec:"Systems", tab:"Python", title:"Python Specifics",
+  lede:"Language-feature questions, asked once they know you're writing Python.",
+  note:"These double as things you'll actually want while solving problems, so learning them isn't only for the interview.",
+  cols:["Feature","Say this","Watch out"],
+  rows:[
+    {c:["list vs tuple","list is mutable, tuple isn't \u2014 so a tuple can be a dict key","tuples are also slightly cheaper"]},
+    {c:["is vs ==","is compares identity, == compares value","small ints and short strings are cached, so is sometimes seems to work"]},
+    {c:["Generator / yield","produces values one at a time instead of building the whole list","O(1) memory over a huge sequence"]},
+    {c:["Iterator vs iterable","iterable can produce an iterator; the iterator is the thing with __next__","a generator is both"]},
+    {c:["Decorator","a function that takes a function and returns a wrapped one","@ is just sugar for f = deco(f)"]},
+    {c:["Context manager","with handles setup and teardown, even if the body raises","__enter__ / __exit__, or @contextmanager"]},
+    {c:["*args / **kwargs","collect extra positional args into a tuple, extra keyword args into a dict","* also unpacks when calling"]},
+    {c:["Comprehensions","build a list/dict/set inline instead of appending in a loop","faster and the idiomatic style"]},
+    {c:["Slicing","s[i:j:k] \u2014 start, stop, step; negative step reverses","s[::-1] is the reverse idiom"]},
+    {c:["Everything is a reference","assignment binds a name to an object; it never copies","b = a on a list means both names see the same list"]},
+    {c:["__init__ vs __new__","__new__ creates the object, __init__ configures it","you almost only ever write __init__"]},
+    {c:["f-strings","f\u201D{x}\u201D formats inline; supports {x:.2f} and {x=} for debugging","the current default \u2014 not % or .format"]},
+    {c:["\u21B3 Closure late binding","a lambda in a loop captures the variable, not its value at that moment","bind with a default arg: lambda x, i=i: ..."]},
+    {c:["\u21B3 global vs nonlocal","global reaches module scope; nonlocal reaches the enclosing function","assigning to a name makes it local unless you say otherwise"]},
+    {c:["\u21B3 functools.lru_cache","memoisation as a decorator, keyed on the arguments","arguments must be hashable \u2014 no lists"]},
+    {c:["\u21B3 dataclass","generates __init__, __repr__ and __eq__ from annotated fields","frozen=True makes it hashable and immutable"]},
+    {c:["\u21B3 Type hints","annotations checked by mypy, not by the runtime","they document intent; they enforce nothing at run time"]},
+    {c:["\u21B3 collections.abc","the protocols behind Iterable, Mapping, Sequence \u2014 what isinstance should test","checks capability, not concrete class"]},
+    {c:["\u21B3 Walrus :=","assign inside an expression, so you don't compute twice","while (chunk := f.read(8192)):"]},
+    {c:["\u21B3 dis and bytecode","the interpreter compiles to bytecode; dis shows it","how you settle an argument about what's actually faster"]},
+    {c:["\u21B3 GIL release points","released around I/O and inside C extensions like NumPy","that's why NumPy-heavy code does parallelise"]},
+    {c:["\u21B3 Generator vs list memory","a generator holds one item; a list holds all n","the reason range() isn't a list"]},
+    {c:["\u21B3 Exception flow","try / except / else / finally \u2014 else runs only when nothing raised","never catch bare except; you'll swallow KeyboardInterrupt"]},
+    {c:["\u21B3 EAFP over LBYL","try it and handle the exception, rather than checking first","the idiomatic Python style, and race-free"]}
+  ]
+},
+{
+  id:"shipping", sec:"Systems", tab:"Git & Shipping", title:"Git & Shipping",
+  lede:"The short version. Anything here you can't check off, go to the Delivery tables.",
+  note:"Two years in, most candidates have only ever pushed to a branch. You've run deploys. Say so, in this vocabulary.",
+  cols:["Concept","Say this","Watch out"],
+  rows:[
+    {c:["merge vs rebase","merge keeps both histories and adds a commit; rebase replays your commits on top for a straight line","never rebase a branch other people have pulled"]},
+    {c:["reset vs revert","reset moves the branch pointer; revert adds a new commit that undoes an old one","revert on anything already pushed"]},
+    {c:["cherry-pick","copy one specific commit onto another branch","how a hotfix gets into both main and the release branch"]},
+    {c:["squash","collapse a branch's commits into one before merging","keeps main readable; loses the intermediate history"]},
+    {c:["Trunk-based vs GitFlow","short branches straight into main, vs long-lived develop and release branches","trunk-based is the current default"]},
+    {c:["CI / CD","CI runs tests on every push; CD gets green builds to an environment automatically","CI is about confidence, CD is about cadence"]},
+    {c:["Blue-green deploy","run two identical environments, switch traffic over, keep the old one warm","rollback is flipping the switch back"]},
+    {c:["Canary release","send a small slice of traffic to the new version and watch the metrics first","needs monitoring or it's just a slow deploy"]},
+    {c:["Feature flag","ship the code dark and turn it on separately","decouples deploying from releasing"]},
+    {c:["Rollback plan","how you get back to the last good state, decided before you deploy","migrations are the hard part \u2014 make them backwards compatible"]},
+    {c:["Unit vs integration test","unit isolates one piece with fakes; integration checks the pieces together","mock at the boundary, not everywhere"]}
+  ]
+},
+
+/* ================= DELIVERY ================= */
+{
+  id:"git", sec:"Delivery", tab:"Git", title:"Git",
+  lede:"Past merge-vs-rebase, the useful questions are about recovery and about what you enforce on a shared branch.",
+  note:"An interviewer probing this is checking whether you've ever had to un-break a repo under time pressure. You have.",
+  cols:["Concept","Say this","Watch out"],
+  rows:[
+    {c:["The three trees","working directory, staging index, HEAD \u2014 add moves 1\u21922, commit moves 2\u21923","reset --soft/--mixed/--hard differ only in how far back they go"]},
+    {c:["merge vs rebase","merge records that two histories joined; rebase replays your commits on top for a straight line","never rebase a branch someone else has pulled"]},
+    {c:["reset vs revert","reset moves the pointer; revert writes a new commit that undoes an old one","revert anything already pushed"]},
+    {c:["reflog","every move of HEAD is logged locally for ~90 days","almost nothing is truly lost \u2014 this is the recovery answer"]},
+    {c:["bisect","binary search over commits, running a test at each, to find the one that broke it","log n builds instead of reading every diff"]},
+    {c:["Interactive rebase","reorder, squash, edit or drop your own commits before they go in","clean history is for the reviewer, not for you"]},
+    {c:["cherry-pick","copy one commit onto another branch","how a hotfix lands on both main and the release branch"]},
+    {c:["force-with-lease","refuses the force push if someone else pushed since you last fetched","use this instead of --force, always"]},
+    {c:["Protected branches","require review, require green checks, block force push, CODEOWNERS for sensitive paths","this is process, and process is the part you already own"]},
+    {c:["Conventional commits","feat / fix / chore prefixes, so tooling can derive the version bump and changelog","only worth it if something actually consumes it"]},
+    {c:["Pre-commit hooks","lint and format locally so CI isn't the first thing that tells you","keep them fast or people bypass them"]},
+    {c:["Monorepo vs polyrepo","one repo with shared tooling and atomic cross-service changes, vs independent lifecycles","monorepo needs path filters or every push builds everything"]}
+  ]
+},
+{
+  id:"cicd", sec:"Delivery", tab:"CI/CD", title:"CI/CD & Actions",
+  lede:"Workflow → job → step. Jobs run on separate runners and in parallel unless you make one need another.",
+  note:"If you've written or debugged a pipeline, say so with this vocabulary — most two-year candidates have only ever watched one run.",
+  cols:["Concept","Say this","Watch out"],
+  rows:[
+    {c:["Pipeline stages","lint \u2192 test \u2192 build \u2192 deploy, each gating the next","put the fast cheap checks first so failures come back in seconds"]},
+    {c:["Actions structure","a workflow holds jobs, a job holds steps; each job gets a fresh runner","two jobs share nothing unless you pass artifacts"]},
+    {c:["Triggers","push, pull_request, schedule, tag, workflow_dispatch for a manual run","pull_request from a fork gets no secrets, by design"]},
+    {c:["Matrix build","run the same job across versions or platforms in parallel","fail-fast cancels the rest \u2014 sometimes you want that off"]},
+    {c:["Dependency cache","restore node_modules or pip keyed by the lockfile hash","a stale or over-broad cache key is worse than no cache"]},
+    {c:["Artifacts","upload build output in one job, download it in the deploy job","don't rebuild between test and deploy \u2014 ship the tested binary"]},
+    {c:["Secrets vs variables","secrets are masked in logs and not exposed to fork PRs; variables are plain config","use OIDC to get short-lived cloud credentials instead of storing long-lived keys"]},
+    {c:["Hosted vs self-hosted runners","hosted is clean every time; self-hosted is faster and can reach private networks","self-hosted runners persist state \u2014 that's the risk and the speed"]},
+    {c:["Required checks / merge queue","main only accepts commits that passed; the queue re-tests the merged result","green on your branch \u2260 green after merge"]},
+    {c:["Flaky tests","quarantine, then fix \u2014 don't blanket-retry","a retried flake is an outage you haven't found yet"]},
+    {c:["Reproducible builds","lockfiles committed, base images pinned by digest not by tag","\u201Clatest\u201D means the build isn't reproducible"]},
+    {c:["Path filters","only run the jobs affected by what changed","the main lever on pipeline time in a monorepo"]}
+  ]
+},
+{
+  id:"envs", sec:"Delivery", tab:"Environments", title:"Environments & Config",
+  lede:"Config comes from the environment, not from the code. That one rule generates most of the rest.",
+  note:"\u201CHow do you manage secrets\u201D and \u201Chow close is staging to prod\u201D are the two real questions here.",
+  cols:["Concept","Say this","Watch out"],
+  rows:[
+    {c:["dev / staging / prod","same artifact promoted through each, with only config differing","if you rebuild per environment, you didn't test what you shipped"]},
+    {c:["Environment parity","the closer staging is to prod, the fewer surprises at release","the gap is usually data volume and third-party integrations"]},
+    {c:["Config in the environment","env vars or a config service \u2014 never branch on the environment name in code","if (env === 'prod') is a smell"]},
+    {c:["Secrets management","a secrets manager with rotation and audit; injected at deploy, never in git","if it ever landed in git, rotate it \u2014 history keeps it"]},
+    {c:["Preview environments","spin an ephemeral stack per pull request, tear it down on merge","reviewers can click instead of imagining"]},
+    {c:["Infrastructure as code","the same definition applied per environment with different variables","clicking in a console creates drift nobody can reproduce"]},
+    {c:["Config drift","prod diverges from what the code says because someone hotfixed it live","detect it, or the next deploy silently reverts the fix"]},
+    {c:["Non-prod data","seeded or anonymised \u2014 never a raw copy of production","this is a compliance answer as much as a technical one"]},
+    {c:["Feature flags vs env branches","flag the behaviour and ship one branch, rather than maintaining a branch per environment","flags need cleanup or they become permanent dead code"]},
+    {c:["Health checks","liveness = is it alive, restart it if not; readiness = can it take traffic yet","conflating them causes restart loops during warm-up"]}
+  ]
+},
+{
+  id:"release", sec:"Delivery", tab:"Release", title:"Release & Rollout",
+  lede:"Deploying is putting code on a machine. Releasing is letting users reach it. Keeping those separate is the whole discipline.",
+  note:"Migrations are where releases actually go wrong, and they're the part most candidates have never thought about.",
+  cols:["Concept","Say this","Watch out"],
+  rows:[
+    {c:["Deploy \u2260 release","ship the code dark, turn it on with a flag afterwards","this is what makes a bad release a config change instead of a redeploy"]},
+    {c:["Semantic versioning","major breaks, minor adds, patch fixes","consumers pin on major \u2014 so a breaking change in a minor is a real incident"]},
+    {c:["Release branch + tag","cut a branch, tag the build, deploy the tag","the tag is what you roll back to; a branch name isn't"]},
+    {c:["Hotfix flow","branch off the released tag, fix, ship, then merge or cherry-pick back to main","fixing on main and deploying main ships everything else too"]},
+    {c:["Rolling update","replace instances a few at a time behind readiness checks","old and new run simultaneously \u2014 both must work"]},
+    {c:["Blue-green","two full environments, flip traffic, keep the old one warm","rollback is flipping back; the cost is double infrastructure"]},
+    {c:["Canary","1% of traffic first, watch error rate and latency, then widen","without a metrics gate it's just a slow deploy"]},
+    {c:["Expand / contract migration","add the new column, write to both, backfill, switch reads, then drop the old one \u2014 across releases","never add and drop in the same deploy"]},
+    {c:["Backwards-compatible schema","the previous version of the app must still run against the new schema","because during a rolling deploy, it is running"]},
+    {c:["Rollback vs roll-forward","reverting is fastest when it's safe; a migration often makes forward the only way","decide which one applies before you deploy, not during"]},
+    {c:["Idempotent deploys","running the same deploy twice leaves the same state","retries during a failure are guaranteed to happen"]},
+    {c:["Change windows / freeze","no releases during peak or with no one on call","the argument against is that it batches risk"]}
+  ]
+},
+{
+  id:"mobile", sec:"Delivery", tab:"Mobile Release", title:"Mobile Release",
+  lede:"The one rule that changes everything: you cannot roll back. A binary on someone's device stays there.",
+  note:"Every backend habit inverts here. If you've shipped mobile, this asymmetry is the thing to lead with.",
+  cols:["Concept","Say this","Watch out"],
+  rows:[
+    {c:["No rollback","you can stop the rollout, but you can't recall what's installed","the only fix is a new version, plus review time"]},
+    {c:["Review latency","store review sits between you and your users, hours to days","a critical fix is not a same-hour operation"]},
+    {c:["Test tracks","TestFlight, and Play's internal / closed / open tracks","internal builds skip most of the review wait"]},
+    {c:["Staged rollout","Play staged rollout and App Store phased release ship to a growing percentage","halt on a crash-rate spike \u2014 that's the closest thing to a rollback"]},
+    {c:["Kill switch","server-side flag that disables a feature in an already-shipped binary","the mobile substitute for rolling back"]},
+    {c:["Forced update","the app checks a minimum supported version and blocks until updated","use sparingly; it's hostile"]},
+    {c:["OTA / CodePush","push a new JS bundle without a store release \u2014 React Native and Expo","only JS; any native change still needs the store, and stores restrict this"]},
+    {c:["Old versions live forever","some users never update, so your API serves last year's client","versioned endpoints, additive changes, deprecation windows"]},
+    {c:["versionCode vs versionName","the integer the store orders builds by, and the string humans see","you can never reuse or lower the code"]},
+    {c:["Signing","keystore and provisioning profiles \u2014 lose the key and you cannot update the app","Play App Signing exists because people lost their keys"]},
+    {c:["Crash reporting","Crashlytics or Sentry with symbolication, watched per release","crash-free rate is the metric that gates widening a rollout"]}
+  ]
+},
+{
+  id:"obs", sec:"Delivery", tab:"Observability", title:"Observability & On-call",
+  lede:"Monitoring is watching the things you predicted. Observability is being able to ask a question you didn't predict.",
+  note:"If you carry a pager or run releases, you have real answers here \u2014 which is rare at two years.",
+  cols:["Concept","Say this","Watch out"],
+  rows:[
+    {c:["Logs, metrics, traces","what happened / how much and how fast / where the time went across services","traces are the one people skip and then need"]},
+    {c:["Structured logging","emit JSON with a request ID, so you can query instead of grep","a correlation ID threaded through every hop is what makes it useful"]},
+    {c:["RED metrics","rate, errors, duration \u2014 per endpoint","the default dashboard for a service"]},
+    {c:["p50 vs p99","the median hides the tail; p99 is the experience your worst requests get","averages are close to meaningless for latency"]},
+    {c:["SLI / SLO / error budget","the measurement, the target, and how much failure you're allowed to spend","a spent budget is an argument to stop shipping features"]},
+    {c:["Alert on symptoms","alert on \u201Cusers are getting errors\u201D, not on \u201CCPU is at 80%\u201D","cause-based alerts fire constantly and mean nothing"]},
+    {c:["Alert fatigue","an alert nobody acts on trains everyone to ignore the next one","every page should have an action"]},
+    {c:["Runbook","for each alert: what it means, how to check, how to mitigate","written before the incident, at 3am you can't think"]},
+    {c:["MTTD / MTTR","time to detect, time to recover \u2014 recovery matters more than prevention","fast rollback beats a perfect release process"]},
+    {c:["Blameless postmortem","reconstruct the timeline and fix the system, not the person","if people get punished you stop hearing about incidents"]},
+    {c:["Incident roles","one commander, one comms, the rest investigating","without a commander, five people debug the same thing"]}
+  ]
+}
+];
+
+/* ============================================================ */
+const KEY="patternbox.v4";
+let S={notes:{},done:{},custom:{}};
+try{ Object.assign(S, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+S.notes=S.notes||{}; S.done=S.done||{}; S.custom=S.custom||{}; S.cx=S.cx||{};
+let STORAGE_OK=true;
+try{ localStorage.setItem("__pb_t","1"); localStorage.removeItem("__pb_t"); }
+catch(e){ STORAGE_OK=false; }
+const save=()=>{
+  try{
+    localStorage.setItem(KEY,JSON.stringify(S));
+    localStorage.setItem(KEY+".at_time", String(Date.now()));
+    savedTick();
+  }catch(e){ STORAGE_OK=false; warn(); }
+};
+function savedTick(){
+  const el=document.getElementById("savestat"); if(!el) return;
+  const bytes=(localStorage.getItem(KEY)||"").length;
+  const t=new Date().toTimeString().slice(0,5);
+  el.textContent="saved "+t+"  \u00B7  "+(bytes<1024?bytes+" B":(bytes/1024).toFixed(1)+" KB");
+  el.className="savestat ok";
+}
+function savedInit(){
+  const el=document.getElementById("savestat"); if(!el) return;
+  const raw=localStorage.getItem(KEY);
+  if(!raw){ el.textContent="nothing saved yet"; el.className="savestat"; return; }
+  const ts=Number(localStorage.getItem(KEY+".at_time")||0);
+  const bytes=raw.length;
+  const when=ts?new Date(ts).toTimeString().slice(0,5):"\u2014";
+  el.textContent="on disk "+when+"  \u00B7  "+(bytes<1024?bytes+" B":(bytes/1024).toFixed(1)+" KB");
+  el.className="savestat ok";
+}
+function warn(){
+  if(document.getElementById("swarn")) return;
+  const d=document.createElement("div"); d.id="swarn"; d.className="swarn";
+  d.textContent="This browser is not saving \u2014 anything you type here will be lost on reload. Serve the folder over http (python3 -m http.server) or use the deployed site.";
+  document.body.prepend(d);
+}
+
+const rowsOf=g=>[...g.rows, ...(S.custom[g.id]||[])];
+const nameOf=r=>r.n!==undefined?r.n:r.c[0];
+const rid=(gid,n)=>gid+"::"+n;
+const said=(gid,n)=>(S.notes[rid(gid,n)]||"").trim();
+const inSec=s=>DATA.filter(g=>g.sec===s);
+
+let current="all";
+let detail=null;
+
+function tally(gs){
+  let t=0,w=0;
+  gs.forEach(g=>rowsOf(g).forEach(r=>{t++; if(said(g.id,nameOf(r)))w++;}));
+  return [w,t];
+}
+
+function meter(){
+  const [w,t]=tally(DATA);
+  document.getElementById("progress").textContent=w+" / "+t+" written";
+}
+
+function buildToc(){
+  const toc=document.getElementById("toc"); toc.innerHTML="";
+  const mk=(id,label,count)=>{
+    const li=document.createElement("li");
+    const b=document.createElement("button"); b.type="button";
+    b.setAttribute("aria-current", id===current?"true":"false");
+    b.append(document.createTextNode(label));
+    if(count){const n=document.createElement("span");n.className="n";n.textContent=count;b.append(n);}
+    b.onclick=()=>{ current=id; detail=null; try{localStorage.setItem(KEY+".at",id)}catch(e){}; render(); };
+    li.append(b); toc.append(li);
+  };
+  const lbl=(txt,first)=>{
+    const li=document.createElement("li");
+    li.className="lbl"+(first?" first":""); li.textContent=txt; toc.append(li);
+  };
+
+  const [aw,at]=tally(DATA);
+  mk("all","Everything", aw+"/"+at);
+
+  ["Patterns","Fundamentals","Systems","Delivery"].forEach((s,i)=>{
+    lbl(s, false);
+    inSec(s).forEach(g=>{
+      const rs=rowsOf(g);
+      mk(g.id, g.tab, rs.filter(r=>said(g.id,nameOf(r))).length+"/"+rs.length);
+    });
+  });
+}
+
+function tableFor(g){
+  const wrap=document.createElement("div"); wrap.className="tw";
+  const tb=document.createElement("table");
+  const thead=document.createElement("thead"); const hr=document.createElement("tr");
+  hr.append(document.createElement("th"));
+  g.cols.forEach(c=>{const th=document.createElement("th");th.textContent=c;hr.append(th);});
+  thead.append(hr); tb.append(thead);
+  const body=document.createElement("tbody");
+
+  rowsOf(g).forEach(r=>{
+    const id=rid(g.id,r.c[0]);
+    const tr=document.createElement("tr"); tr.className="row";
+    tr.dataset.q=(r.c.join(" ")+" "+g.tab).toLowerCase();
+
+    const tdc=document.createElement("td");
+    const lab=document.createElement("label"); lab.className="chk";
+    const cb=document.createElement("input"); cb.type="checkbox";
+    cb.checked=!!S.done[id];
+    cb.setAttribute("aria-label","I know this: "+r.c[0]);
+    cb.onchange=()=>{S.done[id]=cb.checked; save();};
+    lab.append(cb, document.createElement("i"));
+    tdc.append(lab); tr.append(tdc);
+
+    r.c.forEach((cell,i)=>{
+      const td=document.createElement("td");
+      if(i===0) td.className="k";
+      const link = r.u && ((i===2 && g.code!==2) || (i===0 && g.code===2));
+      if(g.code===i && cell){
+        const co=document.createElement("code"); co.textContent=cell; td.append(co);
+      } else if(link){
+        const a=document.createElement("a"); a.className="prob";
+        a.href="https://leetcode.com/problems/"+r.u+"/";
+        a.target="_blank"; a.rel="noopener"; a.textContent=cell; td.append(a);
+      } else td.append(document.createTextNode(cell));
+      tr.append(td);
+    });
+
+    const mr=document.createElement("tr"); mr.className="mine"; mr.dataset.q=tr.dataset.q;
+    const mtd=document.createElement("td"); mtd.colSpan=4;
+    const span=document.createElement("span");
+    const paint=()=>{
+      const v=said(g.id,r.c[0]);
+      span.textContent=v||"+ in my words";
+      span.className="said"+(v?"":" blank");
+      mr.classList.toggle("empty",!v);
+    };
+    paint(); span.tabIndex=0;
+    const edit=()=>{
+      const ta=document.createElement("textarea");
+      ta.value=S.notes[id]||"";
+      ta.placeholder="Close the page and say it back. If you can't, it isn't yours yet.";
+      mtd.replaceChild(ta,span); ta.focus();
+      ta.setSelectionRange(ta.value.length,ta.value.length);
+      ta.onblur=()=>{ S.notes[id]=ta.value; save(); mtd.replaceChild(span,ta); paint(); buildToc(); meter(); };
+      ta.onkeydown=e=>{ if(e.key==="Escape"){ ta.onblur=null; mtd.replaceChild(span,ta); paint(); } };
+    };
+    span.onclick=edit;
+    span.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); edit(); } };
+    mtd.append(span); mr.append(mtd);
+    body.append(tr,mr);
+  });
+
+  tb.append(body); wrap.append(tb); return wrap;
+}
+
+function cardsFor(g){
+  /* index table — clicking a problem name opens its detail page */
+  const wrap=document.createElement("div"); wrap.className="tw";
+  const tb=document.createElement("table");
+  const thead=document.createElement("thead"); const hr=document.createElement("tr");
+  hr.append(document.createElement("th"));
+  g.cols.forEach(c=>{const th=document.createElement("th");th.textContent=c;hr.append(th);});
+  thead.append(hr); tb.append(thead);
+  const body=document.createElement("tbody");
+
+  rowsOf(g).forEach(r=>{
+    const id=rid(g.id,r.n);
+    const tr=document.createElement("tr"); tr.className="row";
+    tr.dataset.q=((r.n||"")+" "+(r.look||"")+" "+(r.key||"")+" "+(r.desc||"")).toLowerCase();
+
+    const tdc=document.createElement("td");
+    const lab=document.createElement("label"); lab.className="chk";
+    const cb=document.createElement("input"); cb.type="checkbox";
+    cb.checked=!!S.done[id];
+    cb.setAttribute("aria-label","I know this: "+r.n);
+    cb.onchange=()=>{S.done[id]=cb.checked; save();};
+    lab.append(cb, document.createElement("i"));
+    tdc.append(lab); tr.append(tdc);
+
+    const td1=document.createElement("td"); td1.className="k";
+    const open=document.createElement("button");
+    open.type="button"; open.className="opener"; open.textContent=r.n;
+    open.onclick=()=>{ detail={g:g.id,n:r.n}; render(); };
+    td1.append(open);
+    if(said(g.id,r.n)){const e=document.createElement("em");e.textContent=" \u2022";td1.append(e);}
+    tr.append(td1);
+
+    const td2=document.createElement("td"); td2.textContent=r.look||""; tr.append(td2);
+    const td3=document.createElement("td");
+    if(r.key){const co=document.createElement("code");co.textContent=r.key;td3.append(co);}
+    tr.append(td3);
+
+    const mr=document.createElement("tr"); mr.className="mine"; mr.dataset.q=tr.dataset.q;
+    const mtd=document.createElement("td"); mtd.colSpan=4;
+    const sp=document.createElement("span");
+    const v=said(g.id,r.n);
+    sp.textContent=v||"+ open to write";
+    sp.className="said"+(v?"":" blank");
+    mr.classList.toggle("empty",!v);
+    sp.style.cursor="pointer";
+    sp.onclick=()=>{ detail={g:g.id,n:r.n}; render(); };
+    mtd.append(sp); mr.append(mtd);
+
+    body.append(tr,mr);
+  });
+
+  tb.append(body); wrap.append(tb); return wrap;
+}
+
+function detailView(g,r){
+  const f=document.createDocumentFragment();
+  const id=rid(g.id,r.n);
+
+  const back=document.createElement("button");
+  back.type="button"; back.className="back";
+  back.textContent="\u2190 "+g.title;
+  back.onclick=()=>{ detail=null; render(); };
+  f.append(back);
+
+  const el=document.createElement("article");
+  el.className="pcard"+(S.done[id]?" known":"");
+
+  const top=document.createElement("div"); top.className="ptop";
+  const lab=document.createElement("label"); lab.className="chk";
+  const cb=document.createElement("input"); cb.type="checkbox";
+  cb.checked=!!S.done[id];
+  cb.setAttribute("aria-label","I know this: "+r.n);
+  cb.onchange=()=>{S.done[id]=cb.checked; el.classList.toggle("known",cb.checked); save();};
+  lab.append(cb, document.createElement("i"));
+  const h=document.createElement("h3"); h.className="pname"; h.textContent=r.n;
+  top.append(lab,h); el.append(top);
+
+  if(r.look){
+    const lk=document.createElement("div"); lk.className="plook";
+    lk.textContent=r.look+(r.key?"  \u2192  "+r.key:"");
+    el.append(lk);
+  }
+  if(r.desc){const d=document.createElement("p");d.className="pdesc";d.textContent=r.desc;el.append(d);}
+  if(r.exs){
+    const box=document.createElement("div"); box.className="pexs";
+    let k=0;
+    r.exs.forEach(e=>{
+      const row=document.createElement("div"); row.className="pexrow"+(e.t?" edge":"");
+      const tag=document.createElement("span"); tag.className="pextag";
+      tag.textContent = e.t || String(++k);
+      const body=document.createElement("div"); body.className="pexbody";
+      const io=document.createElement("div"); io.className="pexio";
+      const a=document.createElement("code"); a.textContent=e.i;
+      const ar=document.createElement("span"); ar.className="pexarrow"; ar.textContent="\u2192";
+      const b=document.createElement("code"); b.className="pexout"; b.textContent=e.o;
+      io.append(a,ar,b); body.append(io);
+      if(e.w){const w=document.createElement("p"); w.className="pexw"; w.textContent=e.w; body.append(w);}
+      row.append(tag,body); box.append(row);
+    });
+    el.append(box);
+  }
+
+  const hp=document.createElement("div"); hp.className="ppanel"; hp.hidden=true;
+  if(r.hints){
+    const ol=document.createElement("ol");
+    r.hints.forEach(t=>{const li=document.createElement("li");li.textContent=t;ol.append(li);});
+    hp.append(ol);
+  }
+  const sp=document.createElement("div"); sp.className="ppanel"; sp.hidden=true;
+  if(r.sols){
+    r.sols.forEach(s=>{
+      const d=document.createElement("div"); d.className="sol";
+      const b=document.createElement("b"); b.textContent=s.n;
+      const cx=document.createElement("span"); cx.className="cx";
+      cx.textContent=s.t+(s.s?"  \u00B7  "+s.s:"");
+      const p=document.createElement("p"); p.textContent=s.h;
+      d.append(b,cx,p); sp.append(d);
+    });
+  }
+  const btns=document.createElement("div"); btns.className="pbtns";
+  const toggle=(b,p)=>()=>{p.hidden=!p.hidden;b.setAttribute("aria-expanded",p.hidden?"false":"true");};
+  if(r.hints){
+    const b=document.createElement("button"); b.type="button"; b.textContent="hints";
+    b.setAttribute("aria-expanded","false"); b.onclick=toggle(b,hp); btns.append(b);
+  }
+  if(r.sols){
+    const b=document.createElement("button"); b.type="button"; b.textContent="top 3";
+    b.setAttribute("aria-expanded","false"); b.onclick=toggle(b,sp); btns.append(b);
+  }
+  if(btns.children.length) el.append(btns);
+  if(r.hints) el.append(hp);
+  if(r.sols)  el.append(sp);
+
+  const mine=document.createElement("div"); mine.className="pmine";
+  const lb=document.createElement("label");
+  lb.textContent="\u6211\u7684\u601D\u8DEF  \u00B7  my approach";
+  lb.htmlFor="pt-"+id;
+  const ta=document.createElement("textarea");
+  ta.id="pt-"+id; ta.rows=5; ta.setAttribute("spellcheck","false");
+  ta.placeholder="\u5148\u5199\u601D\u8DEF\uFF0C\u518D\u5F00\u63D0\u793A\u3002 Write first, then open the hints.";
+  ta.value=S.notes[id]||"";
+  let d1; ta.oninput=()=>{clearTimeout(d1);d1=setTimeout(()=>{S.notes[id]=ta.value;save();meter();},350);};
+  mine.append(lb,ta);
+
+  const cxRow=document.createElement("div"); cxRow.className="pcx";
+  S.cx=S.cx||{}; const cur=S.cx[id]||{};
+  [["t","Time"],["s","Space"]].forEach(([k,name])=>{
+    const l=document.createElement("label"); l.textContent=name; l.htmlFor="cx-"+k+"-"+id;
+    const i=document.createElement("input"); i.id="cx-"+k+"-"+id;
+    i.placeholder="O( )"; i.value=cur[k]||"";
+    let d2; i.oninput=()=>{clearTimeout(d2);d2=setTimeout(()=>{
+      S.cx[id]=S.cx[id]||{}; S.cx[id][k]=i.value; save();
+    },350);};
+    cxRow.append(l,i);
+  });
+  mine.append(cxRow); el.append(mine);
+  f.append(el);
+
+  /* prev / next within the section */
+  const rs=rowsOf(g); const i=rs.findIndex(x=>x.n===r.n);
+  const nav=document.createElement("div"); nav.className="pnav";
+  if(i>0){
+    const b=document.createElement("button"); b.type="button";
+    b.textContent="\u2190 "+rs[i-1].n;
+    b.onclick=()=>{detail={g:g.id,n:rs[i-1].n};render();};
+    nav.append(b);
+  }
+  if(i<rs.length-1){
+    const b=document.createElement("button"); b.type="button";
+    b.textContent=rs[i+1].n+" \u2192";
+    b.onclick=()=>{detail={g:g.id,n:rs[i+1].n};render();};
+    nav.append(b);
+  }
+  if(nav.children.length) f.append(nav);
+
+  return f;
+}
+
+function section(g,withHead){
+  const f=document.createDocumentFragment();
+  if(withHead){const h=document.createElement("h3");h.className="sect";h.textContent=g.title;f.append(h);}
+  const l=document.createElement("p"); l.className="lede"; l.textContent=g.lede; f.append(l);
+  if(g.note){const n=document.createElement("p");n.className="note";n.textContent=g.note;f.append(n);}
+  f.append(g.card ? cardsFor(g) : tableFor(g)); return f;
+}
+
+function addForm(g){
+  const add=document.createElement("div"); add.className="add";
+  const ab=document.createElement("button"); ab.type="button"; ab.textContent="+ add row";
+  const f=document.createElement("div"); f.className="addform";
+  const ins=g.cols.map(c=>{const i=document.createElement("input");i.placeholder=c;return i;});
+  const ok=document.createElement("button"); ok.type="button"; ok.textContent="save";
+  ok.onclick=()=>{
+    if(!ins[0].value.trim()){ins[0].focus();return;}
+    (S.custom[g.id]=S.custom[g.id]||[]).push({c:ins.map(i=>i.value.trim())});
+    save(); render();
+  };
+  f.append(...ins,ok);
+  ab.onclick=()=>{f.classList.toggle("open"); if(f.classList.contains("open")) ins[0].focus();};
+  add.append(ab,f); return add;
+}
+
+function render(){
+  buildToc(); meter();
+  const m=document.getElementById("main"); m.innerHTML="";
+  const head=document.createElement("div"); head.className="head";
+  const h=document.createElement("h2");
+  h.textContent = current==="all" ? "Everything" : DATA.find(x=>x.id===current).title;
+  const fi=document.createElement("input");
+  fi.id="filter"; fi.type="search"; fi.placeholder="filter\u2026";
+  fi.oninput=()=>{
+    const q=fi.value.trim().toLowerCase();
+    document.querySelectorAll("[data-q]").forEach(el=>
+      el.classList.toggle("hide", q && !el.dataset.q.includes(q)));
+  };
+  head.append(h,fi); m.append(head);
+
+  if(detail){
+    const dg=DATA.find(x=>x.id===detail.g);
+    const dr=dg && rowsOf(dg).find(x=>x.n===detail.n);
+    if(dr){ h.textContent=dr.n; fi.remove(); m.append(detailView(dg,dr)); }
+    else { detail=null; }
+  }
+  if(!detail){
+    if(current==="all") DATA.forEach(g=>m.append(section(g,true)));
+    else {
+      const g=DATA.find(x=>x.id===current);
+      m.append(section(g,false));
+      if(!g.card) m.append(addForm(g));
+    }
+  }
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+const stamp=()=>"patternbox-"+new Date().toISOString().slice(0,10)+".json";
+const dump=()=>JSON.stringify(S,null,2);
+
+function load(txt){
+  try{
+    const d=JSON.parse(txt);
+    if(typeof d!=="object"||d===null) throw 0;
+    S={notes:d.notes||{},done:d.done||{},custom:d.custom||{},cx:d.cx||{}};
+    save(); detail=null; render();
+    flash("Loaded.");
+  }catch(e){ flash("That isn't Pattern Box JSON.",true); }
+}
+
+function flash(msg,bad){
+  let f=document.getElementById("flash");
+  if(!f){ f=document.createElement("div"); f.id="flash"; document.body.append(f); }
+  f.textContent=msg; f.className=bad?"bad":"";
+  clearTimeout(f._t); f._t=setTimeout(()=>f.remove(),2600);
+}
+
+/* send — native share sheet on iOS (AirDrop, Files, Messages), else a download */
+document.getElementById("exp").onclick=async()=>{
+  const json=dump(), name=stamp();
+  try{
+    const file=new File([json],name,{type:"application/json"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:"Pattern Box"});
+      return;
+    }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  try{
+    if(navigator.share){ await navigator.share({title:name,text:json}); return; }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  const b=new Blob([json],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(b); a.download=name; a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* copy — Universal Clipboard carries this straight to the Mac */
+document.getElementById("cpy").onclick=async()=>{
+  const json=dump();
+  try{ await navigator.clipboard.writeText(json); flash("Copied. Paste on the other device."); }
+  catch(e){
+    const ta=document.getElementById("pastearea");
+    document.getElementById("pastebox").hidden=false;
+    ta.value=json; ta.select();
+    flash("Select all and copy.");
+  }
+};
+
+/* file — import from a saved .json */
+document.getElementById("imp").onclick=()=>{
+  const f=document.createElement("input");
+  f.type="file"; f.accept="application/json,.json,text/plain";
+  f.onchange=()=>{
+    const file=f.files[0]; if(!file) return;
+    const rd=new FileReader();
+    rd.onload=()=>load(rd.result);
+    rd.readAsText(file);
+  };
+  f.click();
+};
+
+/* paste — for clipboard transfer */
+const pb=document.getElementById("pastebox");
+document.getElementById("pst").onclick=async()=>{
+  pb.hidden=!pb.hidden;
+  if(pb.hidden) return;
+  const ta=document.getElementById("pastearea");
+  ta.value="";
+  try{
+    const t=await navigator.clipboard.readText();
+    if(t && t.trim().startsWith("{")){ ta.value=t; flash("Clipboard read \u2014 tap load it."); }
+  }catch(e){}
+  ta.focus();
+};
+document.getElementById("pstgo").onclick=()=>{
+  const v=document.getElementById("pastearea").value.trim();
+  if(v) load(v);
+  pb.hidden=true;
+};
+
+const at=(()=>{ try{return localStorage.getItem(KEY+".at");}catch(e){return null;} })();
+if(at && (at==="all" || DATA.some(g=>g.id===at))) current=at;
+render();
+savedInit();
+if(!STORAGE_OK) warn();
+
+async function offlineStatus(){
+  const el=document.getElementById("offstat");
+  if(!el) return;
+  if(!("serviceWorker" in navigator) || !("caches" in window)){
+    el.textContent="offline: not supported here"; el.className="offstat warn"; return;
+  }
+  try{
+    const c=await caches.open("patternbox-v1");
+    const hit=(await c.match("./index.html")) || (await c.match("./"));
+    if(hit && navigator.serviceWorker.controller){
+      el.textContent="\u2713 works offline"; el.className="offstat ok";
+    } else if(hit){
+      el.textContent="cached \u2014 reload once"; el.className="offstat warn";
+    } else {
+      el.textContent="not cached yet"; el.className="offstat warn";
+    }
+  }catch(e){ el.textContent="offline: unavailable"; el.className="offstat warn"; }
+}
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js")
+      .then(r=>{
+        offlineStatus();
+        r.addEventListener("updatefound",()=>{
+          const w=r.installing;
+          if(w) w.addEventListener("statechange",()=>{ if(w.state==="activated") offlineStatus(); });
+        });
+      })
+      .catch(()=>{ const el=document.getElementById("offstat");
+        if(el){ el.textContent="offline: needs https"; el.className="offstat warn"; } });
+    navigator.serviceWorker.addEventListener("controllerchange",offlineStatus);
+    setTimeout(offlineStatus,1500);
+  });
+} else { offlineStatus(); }
+</script>
+</body>
+</html>
