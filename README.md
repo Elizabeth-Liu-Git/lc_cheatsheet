@@ -42,3 +42,4 @@ Expect one extra reload after deploying before the service worker takes over.
 Stored in this browser's localStorage, per device — it does not sync.
 Use **export** / **import** in the sidebar to move it.
 # lc_cheatsheet
+# lc_cheatsheet
