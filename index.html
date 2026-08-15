@@ -47,9 +47,10 @@
 .pexarrow{font-family:var(--mono);font-size:12px;color:var(--dimmer)}
 .pexw{font-size:13.5px;color:var(--dim);margin:5px 0 0;line-height:1.45}
 .pbtns{margin-top:13px;display:flex;gap:7px;flex-wrap:wrap}
-.pbtns button{font-family:var(--mono);font-size:11px;background:none;
-  border:1px solid var(--rule);color:var(--dim);padding:5px 12px;cursor:pointer}
-.pbtns button:hover{color:var(--chip-fg);border-color:var(--chip-fg)}
+.pbtns button,.pbtns a{font-family:var(--mono);font-size:11px;background:none;
+  border:1px solid var(--rule);color:var(--dim);padding:5px 12px;cursor:pointer;
+  text-decoration:none;display:inline-block}
+.pbtns button:hover,.pbtns a:hover{color:var(--chip-fg);border-color:var(--chip-fg)}
 .pbtns button[aria-expanded="true"]{color:var(--chip-fg);border-color:var(--chip-fg)}
 .pbtns button:focus-visible{outline:1px solid var(--chip-fg);outline-offset:1px}
 .ppanel{margin-top:11px;padding:11px 13px;background:var(--chip-bg);
@@ -268,7 +269,7 @@ const DATA = [
   note:"Read the problem, write your thinking below, then open the hints. Opening hints first is how you end up recognising solutions instead of producing them.",
   rows:[
     {
-      n:"Two Sum",
+      n:"Two Sum", u:"two-sum",
       look:"the partner", key:"target - x",
       desc:"Given an array of integers and a target, return the indices of the two numbers that add up to the target. Exactly one answer exists, and you can't use the same element twice.",
       exs:[
@@ -288,7 +289,7 @@ const DATA = [
       ]
     },
     {
-      n:"Longest Consecutive Sequence",
+      n:"Longest Consecutive Sequence", u:"longest-consecutive-sequence",
       look:"my neighbours", key:"n-1, n+1",
       desc:"Given an unsorted array of integers, return the length of the longest run of consecutive numbers. The problem asks for O(n) time.",
       exs:[
@@ -308,7 +309,7 @@ const DATA = [
       ]
     },
     {
-      n:"Contains Duplicate",
+      n:"Contains Duplicate", u:"contains-duplicate",
       look:"myself, earlier", key:"x",
       desc:"Return true if any value appears at least twice in the array, false if every element is distinct.",
       exs:[
@@ -328,7 +329,7 @@ const DATA = [
       ]
     },
     {
-      n:"Group Anagrams",
+      n:"Group Anagrams", u:"group-anagrams",
       look:"others with the same letters", key:"sorted(word)",
       desc:"Group the words that are anagrams of one another. Return the groups in any order.",
       exs:[
@@ -348,7 +349,7 @@ const DATA = [
       ]
     },
     {
-      n:"Subarray Sum Equals K",
+      n:"Subarray Sum Equals K", u:"subarray-sum-equals-k",
       look:"an earlier prefix sum", key:"running - k",
       desc:"Count how many contiguous subarrays sum to exactly k. Values can be negative, so a sliding window will not work.",
       exs:[
@@ -368,7 +369,7 @@ const DATA = [
       ]
     },
     {
-      n:"Longest Substring Without Repeating Characters",
+      n:"Longest Substring Without Repeating Characters", u:"longest-substring-without-repeating-characters",
       look:"where I last appeared", key:"c",
       desc:"Return the length of the longest substring containing no repeated characters.",
       exs:[
@@ -1151,6 +1152,1386 @@ const DATA = [
 }
 ];
 
+/* ============================================================
+   PROBLEMS — full detail content per leetcode slug.
+   Same shape as a hash-key row: n, look, key, desc, exs, hints, sols.
+   Clicking a problem name in any table opens this as an inner page.
+   ============================================================ */
+const PROBLEMS = {};
+
+/* ---------- intervals ---------- */
+Object.assign(PROBLEMS, {
+"merge-intervals": {
+  n:"Merge Intervals",
+  look:"overlap with the previous", key:"start ≤ prev end",
+  desc:"Given a list of intervals, merge every overlapping pair and return the non-overlapping result.",
+  exs:[
+    {i:"[[1,3],[2,6],[8,10],[15,18]]", o:"[[1,6],[8,10],[15,18]]", w:"[1,3] and [2,6] overlap, so they fuse into [1,6]"},
+    {i:"[[1,4],[4,5]]", o:"[[1,5]]", w:"touching endpoints count as overlapping here — worth confirming in an interview", t:"Edge"},
+    {i:"[[1,4],[2,3]]", o:"[[1,4]]", w:"full containment — extend with max(end), never just take the newer end", t:"Edge"}
+  ],
+  hints:[
+    "Unsorted, an overlap can be between any two intervals. What single move makes every overlap sit next to its partner?",
+    "Sort by start. Now an interval can only overlap the one you're currently building.",
+    "Walk the sorted list: if this start ≤ the current end, set end = max(end, this end); otherwise push a fresh interval."
+  ],
+  sols:[
+    {n:"Fuse any pair, repeat", h:"Scan for an overlapping pair, merge it, restart. Correct and horrible.", t:"O(n²)", s:"O(n)"},
+    {n:"Sort + linear merge", h:"Sort by start, keep one open interval, extend it or push it. The standard answer.", t:"O(n log n)", s:"O(n)"},
+    {n:"Sweep line", h:"Turn every interval into +1/−1 events; stretches where the running count stays above zero are the merged intervals.", t:"O(n log n)", s:"O(n)"}
+  ]
+},
+"insert-interval": {
+  n:"Insert Interval",
+  look:"three zones", key:"before · overlap · after",
+  desc:"Given sorted non-overlapping intervals and one new interval, insert it and merge so the result stays sorted and non-overlapping.",
+  exs:[
+    {i:"[[1,3],[6,9]], new = [2,5]", o:"[[1,5],[6,9]]", w:"the new interval fuses with [1,3]"},
+    {i:"[[1,2],[3,5],[6,7],[8,10],[12,16]], new = [4,8]", o:"[[1,2],[3,10],[12,16]]", w:"one insert can swallow several existing intervals"},
+    {i:"[], new = [5,7]", o:"[[5,7]]", w:"empty list — the answer is just the new interval", t:"Edge"}
+  ],
+  hints:[
+    "The list is already sorted — appending and re-sorting throws that away. What three groups do the existing intervals fall into?",
+    "Everything that ends before the new one starts, everything that starts after it ends, and the overlap zone in between.",
+    "Copy the before group, fold the overlap zone into the new interval with min(start) / max(end), append it, copy the after group."
+  ],
+  sols:[
+    {n:"Append + re-merge", h:"Add it to the list and run Merge Intervals. Works, ignores the gift of sorted input.", t:"O(n log n)", s:"O(n)"},
+    {n:"Three-phase scan", h:"Before / overlapping (merged into the new interval) / after, in one pass.", t:"O(n)", s:"O(n)"},
+    {n:"Binary search the boundaries", h:"Find where the overlap zone starts and ends by binary search, then splice. Same O(n) output cost, less scanning.", t:"O(n)", s:"O(n)"}
+  ]
+},
+"non-overlapping-intervals": {
+  n:"Non-overlapping Intervals",
+  look:"the earliest finisher", key:"sort by END",
+  desc:"Remove the minimum number of intervals so the rest don't overlap.",
+  exs:[
+    {i:"[[1,2],[2,3],[3,4],[1,3]]", o:"1", w:"drop [1,3] and everything else fits"},
+    {i:"[[1,2],[1,2],[1,2]]", o:"2", w:"identical intervals all collide — keep one"},
+    {i:"[[1,2],[2,3]]", o:"0", w:"touching at a point is NOT overlap in this problem — opposite of Merge Intervals", t:"Edge"}
+  ],
+  hints:[
+    "Removing the fewest is the same as keeping the most non-overlapping. Which interval is always safe to keep?",
+    "The one that finishes earliest — it leaves the most room for everything after it. That's why the sort is by end, not start.",
+    "Sort by end, track the last kept end. If this start < last end, count a removal; otherwise keep it and advance."
+  ],
+  sols:[
+    {n:"DP over sorted intervals", h:"Longest chain of compatible intervals, LIS-style, then n minus that.", t:"O(n²)", s:"O(n)"},
+    {n:"Greedy by end", h:"Always keep the earliest finisher, drop whatever overlaps it. The exchange argument proves it.", t:"O(n log n)", s:"O(1)"},
+    {n:"Greedy by start", h:"Sort by start; on overlap keep the interval with the smaller end and drop the other. Same answer, different framing.", t:"O(n log n)", s:"O(1)"}
+  ]
+},
+"meeting-rooms": {
+  n:"Meeting Rooms",
+  look:"any clash with the previous", key:"start < prev end",
+  desc:"Given meeting intervals, can one person attend them all — i.e. is there any overlap at all?",
+  exs:[
+    {i:"[[0,30],[5,10],[15,20]]", o:"false", w:"5 starts before 30 ends"},
+    {i:"[[7,10],[2,4]]", o:"true", w:"no overlap — note the input isn't sorted"},
+    {i:"[]", o:"true", w:"no meetings, trivially attendable", t:"Edge"}
+  ],
+  hints:[
+    "You only need to know whether one clash exists, not where or how many.",
+    "After sorting by start, any clash must involve two neighbours — anything further apart clashes through the one in between.",
+    "Sort, then one pass checking each start against the previous end."
+  ],
+  sols:[
+    {n:"All pairs", h:"Check every pair with the overlap test.", t:"O(n²)", s:"O(1)"},
+    {n:"Sort + neighbour check", h:"Sort by start; fail on the first start that beats the previous end.", t:"O(n log n)", s:"O(1)"},
+    {n:"Sweep line", h:"+1/−1 events; the moment the running count hits 2, answer false. Overkill here, but it's Meeting Rooms II for free.", t:"O(n log n)", s:"O(n)"}
+  ]
+},
+"meeting-rooms-ii": {
+  n:"Meeting Rooms II",
+  look:"rooms in use right now", key:"min-heap of ends",
+  desc:"Given meeting intervals, return the minimum number of rooms needed to host them all.",
+  exs:[
+    {i:"[[0,30],[5,10],[15,20]]", o:"2", w:"the 0–30 meeting overlaps each of the others, but never all three at once"},
+    {i:"[[7,10],[2,4]]", o:"1", w:"no overlap — one room, reused"},
+    {i:"[[1,5],[5,9]]", o:"1", w:"a meeting ending at 5 frees its room for one starting at 5", t:"Edge"}
+  ],
+  hints:[
+    "The answer is the maximum number of meetings running at any single moment.",
+    "Going through meetings sorted by start: the only room worth checking is the one whose meeting ends soonest.",
+    "Min-heap of end times — pop everything already finished, push this meeting's end. The heap's peak size is the answer."
+  ],
+  sols:[
+    {n:"Count per meeting", h:"For each meeting, count how many others overlap it; take the max. Overcounts unless done carefully — the honest brute force is per-time-point counting.", t:"O(n²)", s:"O(1)"},
+    {n:"Min-heap of end times", h:"Sort by start; reuse the earliest-ending room or open a new one.", t:"O(n log n)", s:"O(n)"},
+    {n:"Sweep line", h:"Sort +1 events (starts) and −1 events (ends) separately; walk both, tracking the running count's maximum.", t:"O(n log n)", s:"O(n)"}
+  ]
+}
+});
+
+/* ---------- linked list ---------- */
+Object.assign(PROBLEMS, {
+"reverse-linked-list": {
+  n:"Reverse Linked List",
+  look:"three pointers", key:"prev · cur · next",
+  desc:"Reverse a singly linked list and return the new head.",
+  exs:[
+    {i:"1→2→3→4→5", o:"5→4→3→2→1", w:"every arrow flips"},
+    {i:"1→2", o:"2→1", w:"the answer is prev, not cur — cur is null when the loop ends"},
+    {i:"[]", o:"[]", w:"the loop never runs and prev = null is already the right answer", t:"Edge"}
+  ],
+  hints:[
+    "You can't walk backwards, and flipping a node's pointer disconnects the rest of the list — unless you saved it first.",
+    "Save next, then point cur back at prev. That's the whole trick; the rest is bookkeeping.",
+    "Shuffle all three pointers one step forward. When cur is null, prev is the new head. Draw it — two nodes on paper beats ten minutes of staring."
+  ],
+  sols:[
+    {n:"Copy to array", h:"Collect values, rebuild reversed. Uses O(n) space for a pointer problem — say it, then improve it.", t:"O(n)", s:"O(n)"},
+    {n:"Iterative three pointers", h:"prev/cur/next walk; flip one arrow per step. The expected answer.", t:"O(n)", s:"O(1)"},
+    {n:"Recursion", h:"Reverse the rest, then head.next.next = head and head.next = null. Elegant, but the stack is O(n).", t:"O(n)", s:"O(n)"}
+  ]
+},
+"linked-list-cycle": {
+  n:"Linked List Cycle",
+  look:"the hare lapping the tortoise", key:"slow == fast",
+  desc:"Return true if the linked list contains a cycle.",
+  exs:[
+    {i:"3→2→0→−4→(back to 2)", o:"true", w:"the tail points back into the list"},
+    {i:"1→2", o:"false", w:"fast runs off the end"},
+    {i:"single node, next = null", o:"false", w:"the loop guard while(fast && fast.next) handles this without a special case", t:"Edge"}
+  ],
+  hints:[
+    "A visited set answers it immediately — but the follow-up asks for O(1) space. What does a cycle force two runners to do?",
+    "On a track with a loop, a faster runner must eventually lap the slower one. On a straight track, it just finishes first.",
+    "slow moves 1, fast moves 2. If fast or fast.next hits null there's no cycle; if the two ever meet, there is."
+  ],
+  sols:[
+    {n:"Visited set", h:"Walk once, storing nodes; a repeat means a cycle.", t:"O(n)", s:"O(n)"},
+    {n:"Floyd fast & slow", h:"Two speeds, meet iff cycle. The expected answer.", t:"O(n)", s:"O(1)"},
+    {n:"Mark nodes", h:"Overwrite each visited node's value or next with a sentinel. O(1) space but destroys the list — mention, don't submit.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"linked-list-cycle-ii": {
+  n:"Linked List Cycle II",
+  look:"the cycle entrance", key:"head + meet, both ×1",
+  desc:"Return the node where the cycle begins, or null if there is no cycle.",
+  exs:[
+    {i:"3→2→0→−4→(back to 2)", o:"node 2", w:"the entrance, not the meeting point"},
+    {i:"1→(back to 1)", o:"node 1", w:"a self-loop — the entrance is the node itself"},
+    {i:"no cycle", o:"null", w:"detect first; only then hunt for the entrance", t:"Edge"}
+  ],
+  hints:[
+    "Phase one is plain cycle detection with fast and slow.",
+    "Let a = head→entrance and b = entrance→meeting point. Fast has gone twice slow's distance, which forces a to equal the rest of the loop after b.",
+    "So: reset one pointer to head, step both by 1 — they meet exactly at the entrance. Being able to sketch the a/b argument is the interview points."
+  ],
+  sols:[
+    {n:"Visited set", h:"First node you see twice is the entrance.", t:"O(n)", s:"O(n)"},
+    {n:"Floyd + reset", h:"Detect the meeting, reset one pointer to head, walk both at speed 1.", t:"O(n)", s:"O(1)"},
+    {n:"Measure the cycle", h:"After detection, count the cycle length L; two pointers L apart from head meet at the entrance. Same idea, more steps.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"middle-of-the-linked-list": {
+  n:"Middle of the Linked List",
+  look:"half-speed pointer", key:"slow ×1, fast ×2",
+  desc:"Return the middle node; when the count is even, return the second of the two middles.",
+  exs:[
+    {i:"1→2→3→4→5", o:"node 3", w:"odd length — the exact middle"},
+    {i:"1→2→3→4→5→6", o:"node 4", w:"even length — while(fast && fast.next) lands slow on the second middle, which is what the problem wants"},
+    {i:"single node", o:"itself", w:"the loop body never runs", t:"Edge"}
+  ],
+  hints:[
+    "Counting the length and walking to n/2 works — two passes. The trick is one.",
+    "When fast has travelled twice as far and reaches the end, where must slow be standing?",
+    "while(fast && fast.next){ slow=slow.next; fast=fast.next.next; } — done. The loop condition is the whole problem."
+  ],
+  sols:[
+    {n:"Copy to array", h:"Index the middle directly.", t:"O(n)", s:"O(n)"},
+    {n:"Two passes", h:"Count n, walk n//2. Perfectly fine to say first.", t:"O(n)", s:"O(1)"},
+    {n:"Fast & slow", h:"One pass, no count. The expected answer.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"remove-nth-node-from-end-of-list": {
+  n:"Remove Nth Node From End of List",
+  look:"a gap of n", key:"dummy + two pointers",
+  desc:"Remove the nth node from the end of the list and return the head.",
+  exs:[
+    {i:"[1,2,3,4,5], n = 2", o:"[1,2,3,5]", w:"the 4 goes"},
+    {i:"[1], n = 1", o:"[]", w:"removing the head — the dummy makes this the same code path as any other node", t:"Edge"},
+    {i:"[1,2], n = 2", o:"[2]", w:"again the head — without a dummy this is a special case", t:"Edge"}
+  ],
+  hints:[
+    "nth from the end is (len−n+1)th from the front — that's the two-pass answer. Can you skip computing len?",
+    "Two pointers kept exactly n apart move together; when the front one falls off the end, the back one is standing just before the target.",
+    "Start both at a dummy in front of head, advance the front pointer n+1 steps, then walk both. back.next = back.next.next."
+  ],
+  sols:[
+    {n:"Two passes", h:"Count the length, walk to the node before position len−n.", t:"O(n)", s:"O(1)"},
+    {n:"Stack", h:"Push everything, pop n nodes — the node under the stack top is the one to bypass.", t:"O(n)", s:"O(n)"},
+    {n:"One pass, gap pointers", h:"Front pointer leads by n+1 from a dummy; move both until front is null.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"merge-two-sorted-lists": {
+  n:"Merge Two Sorted Lists",
+  look:"the smaller head", key:"dummy.next",
+  desc:"Merge two sorted linked lists into one sorted list.",
+  exs:[
+    {i:"[1,2,4] + [1,3,4]", o:"[1,1,2,3,4,4]", w:"ties can go either way"},
+    {i:"[] + []", o:"[]", w:"return dummy.next, which is null — no special case", t:"Edge"},
+    {i:"[] + [0]", o:"[0]", w:"one side empty: attach the other list whole and stop", t:"Edge"}
+  ],
+  hints:[
+    "At any moment there are only two candidates for the next output node.",
+    "Attach the smaller head, advance the list it came from.",
+    "A dummy head removes the “who is first” special case; when one list runs out, attach the other's remainder in one assignment."
+  ],
+  sols:[
+    {n:"Collect + sort", h:"Dump values, sort, rebuild. Ignores that both inputs are sorted.", t:"O(n log n)", s:"O(n)"},
+    {n:"Recursion", h:"The smaller head's next is the merge of the rest. Clean, O(n+m) stack.", t:"O(n+m)", s:"O(n+m)"},
+    {n:"Iterative with dummy", h:"Tail pointer, attach smaller head, append leftovers. The expected answer.", t:"O(n+m)", s:"O(1)"}
+  ]
+},
+"merge-k-sorted-lists": {
+  n:"Merge k Sorted Lists",
+  look:"the smallest of k heads", key:"min-heap size k",
+  desc:"Merge k sorted linked lists into one sorted list.",
+  exs:[
+    {i:"[[1,4,5],[1,3,4],[2,6]]", o:"[1,1,2,3,4,4,5,6]", w:"N total nodes across k lists"},
+    {i:"[]", o:"[]", w:"no lists at all", t:"Edge"},
+    {i:"[[],[1]]", o:"[1]", w:"empty lists must be filtered before they reach the heap", t:"Edge"}
+  ],
+  hints:[
+    "Merging list 1 into 2, then that into 3… re-walks the early lists up to k times. What is the actual decision at each step?",
+    "The next output node is always the minimum among the k current heads — a running extreme over k things, which is a heap's job.",
+    "Heap holds (value, list index, node); pop the min, append it, push that node's next. Or merge lists pairwise like merge sort's merge step."
+  ],
+  sols:[
+    {n:"Concatenate + sort", h:"Dump all N values and sort.", t:"O(N log N)", s:"O(N)"},
+    {n:"k-way min-heap", h:"Heap of current heads, pop and push next.", t:"O(N log k)", s:"O(k)"},
+    {n:"Pairwise merge", h:"Merge lists two at a time, halving the count each round — merge sort over lists.", t:"O(N log k)", s:"O(1)"}
+  ]
+},
+"reorder-list": {
+  n:"Reorder List",
+  look:"three known tricks chained", key:"middle → reverse → interleave",
+  desc:"Reorder L0→L1→…→Ln into L0→Ln→L1→Ln−1→… in place, without changing any values.",
+  exs:[
+    {i:"[1,2,3,4]", o:"[1,4,2,3]", w:"front, back, front, back"},
+    {i:"[1,2,3,4,5]", o:"[1,5,2,4,3]", w:"odd length — the first half keeps the extra node"},
+    {i:"[1]", o:"[1]", w:"nothing to do; make sure the cut logic doesn't crash", t:"Edge"}
+  ],
+  hints:[
+    "The output alternates first-half and last-half elements. Which two lists is it a zip of?",
+    "The first half, and the second half reversed.",
+    "Fast/slow finds the middle; cut the list there (set the cut point's next to null, or you'll build a loop); reverse the back half; splice alternately."
+  ],
+  sols:[
+    {n:"Array of nodes", h:"Index everything, rebuild with two pointers from the ends.", t:"O(n)", s:"O(n)"},
+    {n:"Recursion", h:"Recurse to the tail and interleave on the way back out. Works; subtle and stack-heavy.", t:"O(n)", s:"O(n)"},
+    {n:"Middle + reverse + merge", h:"Three O(1)-space steps you already know, chained. The expected answer.", t:"O(n)", s:"O(1)"}
+  ]
+}
+});
+
+/* ---------- matrix ---------- */
+Object.assign(PROBLEMS, {
+"number-of-islands": {
+  n:"Number of Islands",
+  look:"unvisited land", key:"flood fill",
+  desc:"Grid of '1' (land) and '0' (water): count the islands, where land connects up/down/left/right.",
+  exs:[
+    {i:'["11110","11010","11000","00000"]', o:"1", w:"one connected blob"},
+    {i:'["11000","11000","00100","00011"]', o:"3", w:"diagonals do NOT connect"},
+    {i:"all water", o:"0", w:"the loops simply never launch a fill", t:"Edge"}
+  ],
+  hints:[
+    "The grid is a graph — a cell's neighbours are the four deltas, computed not stored.",
+    "Each time you meet a '1' you haven't visited, that is one island. The work is making sure you never count its cells again.",
+    "Flood fill from it — DFS or BFS — sinking every connected '1' to '0' (or marking visited). The answer is how many fills you launched."
+  ],
+  sols:[
+    {n:"DFS flood fill", h:"Recurse over the four neighbours, sinking as you go. Watch recursion depth on huge grids.", t:"O(mn)", s:"O(mn)"},
+    {n:"BFS flood fill", h:"Queue instead of recursion — same sinking, no stack-depth risk.", t:"O(mn)", s:"O(min(m,n))"},
+    {n:"Union-Find", h:"Union adjacent land cells, count distinct roots. Overkill here, but it's the version that handles “islands appear over time” follow-ups.", t:"O(mn·α)", s:"O(mn)"}
+  ]
+},
+"rotate-image": {
+  n:"Rotate Image",
+  look:"two reflections", key:"transpose + reverse rows",
+  desc:"Rotate an n×n matrix 90° clockwise, in place.",
+  exs:[
+    {i:"[[1,2],[3,4]]", o:"[[3,1],[4,2]]", w:"columns become rows"},
+    {i:"[[1,2,3],[4,5,6],[7,8,9]]", o:"[[7,4,1],[8,5,2],[9,6,3]]", w:"first column, reversed, becomes the first row"},
+    {i:"[[1]]", o:"[[1]]", w:"1×1 — both loops are empty", t:"Edge"}
+  ],
+  hints:[
+    "A 90° rotation is two reflections composed — no cell-by-cell index gymnastics needed.",
+    "Transpose (mirror across the main diagonal), then reverse each row. That's clockwise; reversing columns instead gives counter-clockwise.",
+    "In the transpose loop start j at i+1, or you'll swap every pair twice and end up where you started."
+  ],
+  sols:[
+    {n:"New matrix", h:"dest[j][n−1−i] = src[i][j]. Correct, but the problem says in place.", t:"O(n²)", s:"O(n²)"},
+    {n:"Transpose + reverse", h:"Two simple in-place passes. The answer to give.", t:"O(n²)", s:"O(1)"},
+    {n:"Four-way ring cycle", h:"Rotate four cells at a time, ring by ring. Same cost, much easier to get wrong live.", t:"O(n²)", s:"O(1)"}
+  ]
+},
+"spiral-matrix": {
+  n:"Spiral Matrix",
+  look:"a shrinking frame", key:"top · bottom · left · right",
+  desc:"Return all elements of an m×n matrix in clockwise spiral order.",
+  exs:[
+    {i:"[[1,2,3],[4,5,6],[7,8,9]]", o:"[1,2,3,6,9,8,7,4,5]", w:"outer ring, then the centre"},
+    {i:"[[1,2,3,4],[5,6,7,8],[9,10,11,12]]", o:"[1,2,3,4,8,12,11,10,9,5,6,7]", w:"rectangular works the same"},
+    {i:"[[1,2,3]]", o:"[1,2,3]", w:"single row — the guards between passes stop you walking it twice backwards", t:"Edge"}
+  ],
+  hints:[
+    "Don't track a direction per step — walk whole edges at a time.",
+    "Keep four boundaries. Walk top row, right column, bottom row, left column; shrink each boundary after walking it.",
+    "Before the bottom and left passes, re-check top ≤ bottom and left ≤ right — that's what saves single-row and single-column leftovers from being read twice."
+  ],
+  sols:[
+    {n:"Simulation + visited", h:"Step in the current direction, turn right when you'd exit or revisit. Needs a visited matrix.", t:"O(mn)", s:"O(mn)"},
+    {n:"Boundary shrink", h:"Four bounds, four walks per lap, two mid-lap guards. The clean answer.", t:"O(mn)", s:"O(1)"},
+    {n:"Peel recursively", h:"Read the outer ring, recurse on the inner submatrix. Same idea with call-stack overhead.", t:"O(mn)", s:"O(min(m,n))"}
+  ]
+},
+"set-matrix-zeroes": {
+  n:"Set Matrix Zeroes",
+  look:"a marker strip", key:"row 0, col 0",
+  desc:"If a cell is 0, set its entire row and column to 0 — in place, ideally with O(1) extra space.",
+  exs:[
+    {i:"[[1,1,1],[1,0,1],[1,1,1]]", o:"[[1,0,1],[0,0,0],[1,0,1]]", w:"a cross through the zero"},
+    {i:"[[0,1,2,0],[3,4,5,2],[1,3,1,5]]", o:"[[0,0,0,0],[0,4,5,0],[0,3,1,0]]", w:"two zeros in row 0 wipe two columns and the whole row"},
+    {i:"a zero already in row 0 or column 0", o:"that whole strip zeroes", w:"why the O(1) solution needs two separate flags for the marker strips themselves", t:"Edge"}
+  ],
+  hints:[
+    "Zeroing as you scan cascades — zeros you just wrote look like originals. Mark first, apply after.",
+    "O(m+n) is easy: a set of doomed rows and columns. The trick is finding somewhere free to store those sets.",
+    "Use row 0 and column 0 as the marker strips: cell (i,j) is 0 → mark matrix[i][0] and matrix[0][j]. Two booleans remember whether the strips themselves started with zeros; apply markers inside-out, strips last."
+  ],
+  sols:[
+    {n:"Full copy", h:"Scan the copy, zero the original.", t:"O(mn)", s:"O(mn)"},
+    {n:"Row + column sets", h:"Record doomed indices, second pass applies. The version to write first.", t:"O(mn)", s:"O(m+n)"},
+    {n:"First row/col as markers", h:"Store the sets inside the matrix itself, plus two flags. The follow-up answer.", t:"O(mn)", s:"O(1)"}
+  ]
+},
+"word-search": {
+  n:"Word Search",
+  look:"the next letter, adjacent", key:"mark · recurse · restore",
+  desc:"Can the word be traced through 4-adjacent cells, using each cell at most once per path?",
+  exs:[
+    {i:'board = ABCE/SFCS/ADEE, word = "ABCCED"', o:"true", w:"snakes along the top and down"},
+    {i:'word = "SEE"', o:"true", w:"multiple starting cells may need trying"},
+    {i:'word = "ABCB"', o:"false", w:"the B would be reused — the no-reuse rule is the entire difficulty", t:"Edge"}
+  ],
+  hints:[
+    "From every cell matching letter 0, this is a DFS asking “can I place the next letter on a neighbour?”",
+    "A cell may not be reused on the current path — but a different branch may use it freely. That rules out a permanent visited set.",
+    "Mark the cell before recursing (board[r][c] = '#'), restore it after. The restore IS the backtracking; forget it and everything after is wrong."
+  ],
+  sols:[
+    {n:"DFS + visited set", h:"Carry a per-path set of coordinates. Correct; the set is bookkeeping the board can do for you.", t:"O(mn·3^L)", s:"O(L)"},
+    {n:"Backtrack in place", h:"Overwrite, recurse, restore — the standard answer.", t:"O(mn·3^L)", s:"O(L)"},
+    {n:"Prune first", h:"Same search, but bail early: letter-frequency check board vs word, and start from the word's rarer end.", t:"same worst case", s:"O(L)"}
+  ]
+},
+"search-a-2d-matrix": {
+  n:"Search a 2D Matrix",
+  look:"one sorted array in disguise", key:"i ÷ cols, i % cols",
+  desc:"Rows sorted, and each row starts after the previous row ends. Decide whether target exists in O(log(mn)).",
+  exs:[
+    {i:"[[1,3,5,7],[10,11,16,20],[23,30,34,60]], target = 3", o:"true", w:"reading order is fully sorted"},
+    {i:"target = 13", o:"false", w:"falls between rows"},
+    {i:"[[1]], target = 1", o:"true", w:"1×1 — index maths must still hold", t:"Edge"}
+  ],
+  hints:[
+    "Read the matrix row by row: what structure is that, really?",
+    "One sorted array of m·n elements. The 2-D shape is a costume.",
+    "Binary search indices 0..m·n−1, unflattening mid as (mid // cols, mid % cols)."
+  ],
+  sols:[
+    {n:"Scan", h:"Check every cell.", t:"O(mn)", s:"O(1)"},
+    {n:"Row then column", h:"Binary search which row could hold it, then binary search that row.", t:"O(log m + log n)", s:"O(1)"},
+    {n:"Flat binary search", h:"One binary search over virtual indices. Same complexity, half the code.", t:"O(log mn)", s:"O(1)"}
+  ]
+},
+"rotting-oranges": {
+  n:"Rotting Oranges",
+  look:"all sources at once", key:"multi-source BFS",
+  desc:"Each minute every rotten orange rots its 4-neighbours. Minutes until no fresh orange remains, or −1 if impossible.",
+  exs:[
+    {i:"[[2,1,1],[1,1,0],[0,1,1]]", o:"4", w:"rot spreads in waves from the single source"},
+    {i:"[[2,1,1],[0,1,1],[1,0,1]]", o:"-1", w:"the bottom-left orange is walled off"},
+    {i:"[[0,2]]", o:"0", w:"no fresh oranges at all — the answer is 0, not 1; don't count an empty last level", t:"Edge"}
+  ],
+  hints:[
+    "Rot spreads simultaneously from every rotten orange — that's BFS, but seeded from where?",
+    "Push ALL initially-rotten oranges into the queue before starting; they are one wavefront at minute 0.",
+    "Count fresh oranges up front. Expand level by level, decrementing; if fresh remains when the queue empties, return −1."
+  ],
+  sols:[
+    {n:"Repeat full scans", h:"Each minute, scan the whole grid rotting neighbours of rot. Simple, quadratic-ish.", t:"O((mn)²)", s:"O(1)"},
+    {n:"Multi-source BFS", h:"All sources queued at once; minutes = BFS depth. The expected answer.", t:"O(mn)", s:"O(mn)"},
+    {n:"DFS with time overwrite", h:"DFS from each source writing minute-stamps, keeping the minimum per cell. Works; harder to reason about.", t:"O((mn)²) worst", s:"O(mn)"}
+  ]
+}
+});
+
+/* ---------- backtracking ---------- */
+Object.assign(PROBLEMS, {
+"subsets": {
+  n:"Subsets",
+  look:"in or out", key:"include x, or skip x",
+  desc:"Return every subset of an array of distinct integers.",
+  exs:[
+    {i:"[1,2,3]", o:"[[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]", w:"2³ = 8 of them, any order"},
+    {i:"[0]", o:"[[],[0]]", w:"one element, two subsets"},
+    {i:"[]", o:"[[]]", w:"the empty set is a subset of everything — never forget it", t:"Edge"}
+  ],
+  hints:[
+    "Every element independently makes one binary decision.",
+    "Recurse twice per index — take it, or don't. 2ⁿ leaves, each one a subset.",
+    "Append a COPY of the path when you record it — you're about to mutate the path. Or skip recursion: for each new number, double the result list."
+  ],
+  sols:[
+    {n:"Iterative doubling", h:"Start with [[]]; for each number, append it to a copy of everything so far.", t:"O(n·2ⁿ)", s:"O(2ⁿ)"},
+    {n:"Choose / skip DFS", h:"The canonical backtracking shape — include nums[i], recurse, undo, skip, recurse.", t:"O(n·2ⁿ)", s:"O(n)"},
+    {n:"Bitmask", h:"Each integer 0..2ⁿ−1 IS a subset — bit i says whether nums[i] is in.", t:"O(n·2ⁿ)", s:"O(1)"}
+  ]
+},
+"permutations": {
+  n:"Permutations",
+  look:"what's still unused", key:"used[] or swap",
+  desc:"Return all permutations of an array of distinct integers.",
+  exs:[
+    {i:"[1,2,3]", o:"6 permutations", w:"n! grows brutally — n=10 is already 3.6 million"},
+    {i:"[0,1]", o:"[[0,1],[1,0]]", w:"order matters, unlike subsets"},
+    {i:"[1]", o:"[[1]]", w:"one element, one permutation", t:"Edge"}
+  ],
+  hints:[
+    "At each position the choice set is everything not already placed — it shrinks as you go down.",
+    "Track “placed” with a used array, or avoid it entirely by swapping the chosen element into position i.",
+    "Undo on the way out — un-mark the flag, or swap back. Choose, recurse, undo: always all three."
+  ],
+  sols:[
+    {n:"Used-flag backtracking", h:"Path plus a parallel used[]; skip anything already in the path.", t:"O(n·n!)", s:"O(n)"},
+    {n:"Swap in place", h:"For position i, swap each j ≥ i into i, recurse on i+1, swap back. No extra structures.", t:"O(n·n!)", s:"O(n)"},
+    {n:"Iterative insertion", h:"Permutations of k elements → insert element k+1 into every gap of every one.", t:"O(n·n!)", s:"O(n!)"}
+  ]
+},
+"combination-sum": {
+  n:"Combination Sum",
+  look:"reuse allowed", key:"pass i, not i+1",
+  desc:"Distinct candidates, unlimited reuse of each: return all unique combinations that sum to target.",
+  exs:[
+    {i:"[2,3,6,7], target = 7", o:"[[2,2,3],[7]]", w:"the same number may repeat within a combination"},
+    {i:"[2,3,5], target = 8", o:"[[2,2,2,2],[2,3,3],[3,5]]", w:"[3,2,3] must not appear separately from [2,3,3]"},
+    {i:"[2], target = 1", o:"[]", w:"no way to make it — recursion just bottoms out", t:"Edge"}
+  ],
+  hints:[
+    "The danger is the same set in different orders. How do you generate each combination exactly once?",
+    "Impose an order: from position i you may only pick candidates at index i or later — never look back.",
+    "Recursing with the same i is what allows reuse; i+1 would forbid it (that's Combination Sum II). Sort first and break when a candidate exceeds the remaining target."
+  ],
+  sols:[
+    {n:"Unordered DFS + set dedupe", h:"Generate everything, canonicalise (sort each combo), dedupe. Wasteful.", t:"exponential", s:"large"},
+    {n:"Index-ordered backtracking", h:"Pass the start index down; reuse = same index. The standard answer.", t:"O(branches)", s:"O(target/min)"},
+    {n:"DP over amounts", h:"For each amount up to target, the combos that make it — coin change but storing the lists.", t:"pseudo-poly", s:"large"}
+  ]
+},
+"subsets-ii": {
+  n:"Subsets II",
+  look:"the repeated value", key:"skip if nums[i] == nums[i−1]",
+  desc:"The array may contain duplicates — return all unique subsets.",
+  exs:[
+    {i:"[1,2,2]", o:"[[],[1],[1,2],[1,2,2],[2],[2,2]]", w:"[1,2] appears once, though two different 2s could form it"},
+    {i:"[2,2]", o:"[[],[2],[2,2]]", w:"the two 2s are interchangeable — [2] must appear once", t:"Edge"},
+    {i:"[0]", o:"[[],[0]]", w:"no duplicates — behaves exactly like Subsets"}
+  ],
+  hints:[
+    "Sort first, so equal values sit side by side.",
+    "Where do duplicates come from? At the same recursion level, choosing the second copy of a value rebuilds exactly what choosing the first already produced.",
+    "Skip when i > start and nums[i] == nums[i−1]. The i > start part matters: skip siblings, not parent-to-child."
+  ],
+  sols:[
+    {n:"Generate + dedupe", h:"Plain subsets, store sorted tuples in a set. Works, hides the insight.", t:"O(n·2ⁿ)", s:"O(2ⁿ)"},
+    {n:"Sorted sibling-skip", h:"The one-line guard inside standard subsets backtracking. The expected answer.", t:"O(n·2ⁿ)", s:"O(n)"},
+    {n:"Count per value", h:"For each distinct value take 0..count copies — no skipping needed at all.", t:"O(output)", s:"O(n)"}
+  ]
+},
+"n-queens": {
+  n:"N-Queens",
+  look:"threatened lines", key:"cols, r−c, r+c",
+  desc:"Place n queens on an n×n board so none attack another; return every distinct board.",
+  exs:[
+    {i:"n = 4", o:"2 solutions", w:"the smallest interesting case — good for tracing by hand"},
+    {i:"n = 1", o:"1 solution", w:"a single queen on a single square"},
+    {i:"n = 2 or 3", o:"[]", w:"valid inputs with zero solutions — return an empty list, don't crash", t:"Edge"}
+  ],
+  hints:[
+    "Two queens can't share a row — so exactly one queen per row, and you can recurse row by row choosing a column.",
+    "A square (r,c) is attacked by an earlier queen if its column matches, or r−c matches, or r+c matches — those two sums name the diagonals.",
+    "Keep three sets (cols, diag r−c, anti-diag r+c) for O(1) checks. Add on the way down, remove on the way back — the undo is the algorithm."
+  ],
+  sols:[
+    {n:"All placements + validate", h:"Choose n squares, check attacks. Astronomically wasteful.", t:"O(C(n²,n))", s:"O(n)"},
+    {n:"Row-by-row + rescan", h:"Backtrack by row, validating each candidate square against all placed queens.", t:"O(n!)·O(n) checks", s:"O(n)"},
+    {n:"Three constraint sets", h:"Same recursion, O(1) validity via cols / r−c / r+c sets. The expected answer.", t:"O(n!)", s:"O(n)"}
+  ]
+}
+});
+
+/* ---------- bit manipulation ---------- */
+Object.assign(PROBLEMS, {
+"number-of-1-bits": {
+  n:"Number of 1 Bits",
+  look:"the lowest set bit", key:"x & (x−1)",
+  desc:"Count the set bits in a 32-bit integer.",
+  exs:[
+    {i:"11  (1011)", o:"3", w:"three ones"},
+    {i:"128  (10000000)", o:"1", w:"a single high bit"},
+    {i:"0xFFFFFFFF", o:"32", w:"all bits set — the loop-per-set-bit version does 32 iterations here, its worst case", t:"Edge"}
+  ],
+  hints:[
+    "The obvious loop tests all 32 positions with shift-and-mask. Fine — but there's a version that only loops once per SET bit.",
+    "x & (x−1) clears the lowest set bit: subtracting 1 flips the trailing zeros and that bit, and the AND erases it.",
+    "Count how many times you can do that before hitting zero."
+  ],
+  sols:[
+    {n:"Check 32 positions", h:"(x >> i) & 1 for each i.", t:"O(32)", s:"O(1)"},
+    {n:"Clear lowest set bit", h:"Loop x = x & (x−1), counting — iterations equal the answer.", t:"O(set bits)", s:"O(1)"},
+    {n:"Builtin popcount", h:"bin(n).count(\"1\") in Python, __builtin_popcount in C. Say it exists, then show you know the trick anyway.", t:"O(1)", s:"O(1)"}
+  ]
+},
+"single-number": {
+  n:"Single Number",
+  look:"the unpaired one", key:"XOR everything",
+  desc:"Every element appears exactly twice except one. Find it in O(n) time and O(1) space.",
+  exs:[
+    {i:"[2,2,1]", o:"1", w:"the 2s cancel"},
+    {i:"[4,1,2,1,2]", o:"4", w:"order is irrelevant — XOR is commutative"},
+    {i:"[1]", o:"1", w:"nothing to cancel", t:"Edge"}
+  ],
+  hints:[
+    "A set or counter answers it — but both use O(n) space, and the problem says O(1).",
+    "a ^ a = 0 and a ^ 0 = a. What happens if you XOR the entire array together?",
+    "Every paired value annihilates itself; the survivor is the answer. One line."
+  ],
+  sols:[
+    {n:"Counter / set", h:"Count and pick the odd one out, or add/remove from a set — what's left is the answer.", t:"O(n)", s:"O(n)"},
+    {n:"Sum trick", h:"2·sum(set(nums)) − sum(nums). Cute; needs the set anyway.", t:"O(n)", s:"O(n)"},
+    {n:"XOR fold", h:"reduce(xor, nums). The intended answer.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"missing-number": {
+  n:"Missing Number",
+  look:"the gap", key:"XOR indices & values",
+  desc:"n distinct numbers drawn from [0, n] — find the one that's missing.",
+  exs:[
+    {i:"[3,0,1]", o:"2", w:"n = 3, range is 0..3"},
+    {i:"[0,1]", o:"2", w:"the missing number can be n itself — off-by-one bait", t:"Edge"},
+    {i:"[9,6,4,2,3,5,7,0,1]", o:"8", w:"order never matters"}
+  ],
+  hints:[
+    "Sorting costs n log n. Both O(n) answers come from pairing what you HAVE against what you SHOULD have.",
+    "Arithmetic: expected sum is n(n+1)/2 — subtract the actual sum.",
+    "XOR: fold together every index 0..n and every value. Pairs vanish; the gap survives. No overflow concern in any language."
+  ],
+  sols:[
+    {n:"Sort + scan", h:"First index whose value doesn't match it.", t:"O(n log n)", s:"O(1)"},
+    {n:"Sum formula", h:"n(n+1)/2 − sum(nums). Clean; in fixed-width languages mind the overflow.", t:"O(n)", s:"O(1)"},
+    {n:"XOR fold", h:"XOR indices and values together — the overflow-proof version.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"counting-bits": {
+  n:"Counting Bits",
+  look:"a smaller solved problem", key:"dp[i >> 1] + (i & 1)",
+  desc:"For every i in [0, n], output how many set bits i has — ideally in one O(n) pass.",
+  exs:[
+    {i:"n = 2", o:"[0,1,1]", w:"0, 1, 10"},
+    {i:"n = 5", o:"[0,1,1,2,1,2]", w:"the pattern repeats with an extra bit each power of two"},
+    {i:"n = 0", o:"[0]", w:"dp base case — the array still has one entry", t:"Edge"}
+  ],
+  hints:[
+    "Running popcount per number is O(n log n). The follow-up wants O(n) — which means reusing earlier answers.",
+    "i >> 1 is i with its last bit dropped — and you've already computed its count.",
+    "dp[i] = dp[i >> 1] + (i & 1). Equivalently dp[i] = dp[i & (i−1)] + 1, leaning on the clear-lowest-bit trick."
+  ],
+  sols:[
+    {n:"Popcount each", h:"The x & (x−1) loop per number.", t:"O(n log n)", s:"O(1)"},
+    {n:"DP on shift", h:"dp[i >> 1] + last bit — each entry from one earlier entry.", t:"O(n)", s:"O(n)"},
+    {n:"DP on lowbit", h:"dp[i & (i−1)] + 1 — same idea via the lowest set bit.", t:"O(n)", s:"O(n)"}
+  ]
+},
+"sum-of-two-integers": {
+  n:"Sum of Two Integers",
+  look:"carry-free sum, then the carry", key:"a ^ b, (a & b) << 1",
+  desc:"Add two integers without using + or −.",
+  exs:[
+    {i:"a = 1, b = 2", o:"3", w:"no carries at all — XOR alone would do it"},
+    {i:"a = 2, b = 3", o:"5", w:"10 and 11 collide in the low bit — the carry moves left"},
+    {i:"a = −2, b = 3", o:"1", w:"negatives: Python ints never overflow, so mask to 32 bits or the carry loop runs forever", t:"Edge"}
+  ],
+  hints:[
+    "XOR is exactly addition with the carries thrown away.",
+    "a & b marks the positions that carry; shift it left one to place the carries where they land.",
+    "Loop: (a, b) = (a ^ b, (a & b) << 1) until b is 0. In Python, mask both with 0xFFFFFFFF each round, and if the final top bit is set convert back with ~(a ^ 0xFFFFFFFF)."
+  ],
+  sols:[
+    {n:"Iterative carry loop", h:"Sum-without-carry and shifted carry, repeated until the carry drains. The expected answer.", t:"O(32)", s:"O(1)"},
+    {n:"Recursive form", h:"add(a, b) = b == 0 ? a : add(a ^ b, (a & b) << 1). Same maths, stack instead of loop.", t:"O(32)", s:"O(32)"},
+    {n:"a − b via complement", h:"Subtraction falls out free: a − b = a + (~b + 1). Worth saying to show you see two's complement.", t:"O(32)", s:"O(1)"}
+  ]
+},
+"reverse-bits": {
+  n:"Reverse Bits",
+  look:"build from the other end", key:"(res << 1) | (n & 1)",
+  desc:"Reverse the 32 bits of an unsigned integer.",
+  exs:[
+    {i:"00000010100101000001111010011100", o:"00111001011110000010100101000000", w:"the whole 32-bit pattern mirrors"},
+    {i:"1", o:"2147483648", w:"bit 0 lands at bit 31 — leading zeros count, always loop exactly 32 times", t:"Edge"},
+    {i:"0xFFFFFFFF", o:"0xFFFFFFFF", w:"a palindrome of ones"}
+  ],
+  hints:[
+    "Take bits off the bottom of the input, deposit them at the bottom of the result — the result shifts left as the input shifts right.",
+    "res = (res << 1) | (n & 1); n >>= 1 — exactly 32 iterations, no early exit.",
+    "Follow-up “what if called many times?”: precompute a 256-entry byte-reversal table, or mask-swap halves, then quarters, then pairs."
+  ],
+  sols:[
+    {n:"String reverse", h:"Format as 32-bit binary, reverse the string, parse. Honest, unimpressive.", t:"O(32)", s:"O(32)"},
+    {n:"32-step bit loop", h:"Pop from one end, push onto the other. The expected answer.", t:"O(32)", s:"O(1)"},
+    {n:"Divide-and-conquer masks", h:"Swap the two halves, then quarters, then bytes, pairs, single bits — five mask operations total.", t:"O(1)", s:"O(1)"}
+  ]
+}
+});
+
+/* ---------- stack / heap ---------- */
+Object.assign(PROBLEMS, {
+"daily-temperatures": {
+  n:"Daily Temperatures",
+  look:"the next warmer day", key:"stack of waiting indices",
+  desc:"Given daily temperatures, return for each day how many days you must wait for a warmer temperature. If no warmer day comes, answer 0.",
+  exs:[
+    {i:"[73,74,75,71,69,72,76,73]", o:"[1,1,4,2,1,1,0,0]", w:"day 2 (75) waits four days — 71, 69, 72 all fail before 76 arrives"},
+    {i:"[30,40,50,60]", o:"[1,1,1,0]", w:"strictly rising input: every day is answered by tomorrow, stack never grows past one"},
+    {i:"[30,60,90]", o:"[1,1,0]", w:"the last day is always 0 — its index dies on the stack unanswered, and that's correct", t:"Edge"}
+  ],
+  hints:[
+    "Brute force re-scans the future for every day. Which days are still waiting for an answer, and in what order will they get one?",
+    "Keep a stack of indices whose answer is unknown. A new warm day answers the most recent cold days first — the stack stays decreasing in temperature.",
+    "For each i: while the stack top's temperature < temps[i], pop j and set ans[j] = i − j; then push i. Each index is pushed and popped once → O(n), not O(n²)."
+  ],
+  sols:[
+    {n:"Scan forward per day", h:"For each day, walk right until you find something warmer. Fine to say first, but it's O(n²) on a decreasing input.", t:"O(n²)", s:"O(1)"},
+    {n:"Backwards jump pointers", h:"Go right to left, and from i+1 hop via already-computed answers to skip cold stretches. Clever, harder to defend under pressure.", t:"O(n)", s:"O(1)"},
+    {n:"Monotonic decreasing stack", h:"Stack of waiting indices; each new temperature pops everyone it answers. The expected answer — lead with the invariant, not the code.", t:"O(n)", s:"O(n)"}
+  ]
+},
+"valid-parentheses": {
+  n:"Valid Parentheses",
+  look:"the matching opener", key:"push open, pop-match close",
+  desc:"Given a string of only ()[]{}, decide whether every bracket is closed by the correct type in the correct order.",
+  exs:[
+    {i:'"()[]{}"', o:"true", w:"three independent pairs — each closer matches the opener pushed just before it"},
+    {i:'"(]"', o:"false", w:"a plain counter says balanced; the stack catches the type mismatch — this is why counters fail for mixed brackets"},
+    {i:'"(("', o:"false", w:"the loop ends cleanly but openers remain — validity requires the stack to end EMPTY, the classic missed check", t:"Edge"}
+  ],
+  hints:[
+    "The most recently opened bracket must be the first one closed. Which structure hands you 'most recent' for free?",
+    "A stack: push every opener; a closer is only legal if it matches the top of the stack.",
+    "On a closer, fail if the stack is empty or the popped opener doesn't pair with it (a map helps). After the loop, return stack.length === 0 — forgetting that accepts '(('."
+  ],
+  sols:[
+    {n:"Repeatedly delete pairs", h:"Replace '()', '[]', '{}' with nothing until the string stops shrinking; valid iff empty. Each pass rescans — mention it, then move on.", t:"O(n²)", s:"O(n)"},
+    {n:"Counter per bracket type", h:"Three counters catch imbalance but not interleaving — '([)]' passes wrongly. Worth naming as the trap, not a real solution.", t:"O(n)", s:"O(1)"},
+    {n:"Stack with pair map", h:"Push openers, pop-and-compare on closers, demand an empty stack at the end. The only answer that handles order and type together.", t:"O(n)", s:"O(n)"}
+  ]
+},
+"kth-largest-element-in-an-array": {
+  n:"Kth Largest Element in an Array",
+  look:"the k biggest survivors", key:"size-k min-heap root",
+  desc:"Return the kth largest element of an unsorted array — kth in sorted order, not the kth distinct value. Duplicates count.",
+  exs:[
+    {i:"[3,2,1,5,6,4], k=2", o:"5", w:"sorted descending it's 6,5,… — the 2nd largest is 5"},
+    {i:"[3,2,3,1,2,4,5,5,6], k=4", o:"4", w:"duplicates are NOT collapsed — 6,5,5,4 makes the answer 4", t:"Edge"},
+    {i:"[1], k=1", o:"1", w:"k = n is legal; the heap just holds everything"}
+  ],
+  hints:[
+    "You don't need the array sorted — you only need to know which k elements are the biggest. What's the cheapest structure that keeps exactly the top k?",
+    "A min-heap of size k: its root is the smallest of the k largest, i.e. the answer once every element has auditioned.",
+    "Push each element; when size exceeds k, pop the root. After the pass, the root is the kth largest. If asked for O(n): quickselect — partition, recurse into one side only, and randomise the pivot or sorted input goes O(n²)."
+  ],
+  sols:[
+    {n:"Sort and index", h:"Sort descending, return index k−1. Say it in one breath to establish the baseline, then improve.", t:"O(n log n)", s:"O(1)"},
+    {n:"Size-k min-heap", h:"Keep only the k largest; the root is the answer. Wins when n is huge or streaming, since it never holds more than k items.", t:"O(n log k)", s:"O(k)"},
+    {n:"Quickselect", h:"Partition like quicksort but recurse into just the side containing index n−k. Average O(n); name the randomised pivot to dodge the worst case.", t:"O(n) avg", s:"O(1)"}
+  ]
+},
+"find-median-from-data-stream": {
+  n:"Find Median from Data Stream",
+  look:"the middle of a growing stream", key:"two heaps, sizes within 1",
+  desc:"Design a structure supporting addNum and findMedian over a stream of integers. The median is the middle value, or the mean of the two middles when the count is even.",
+  exs:[
+    {i:"add 1, add 2, findMedian", o:"1.5", w:"even count → average the two heap roots"},
+    {i:"…then add 3, findMedian", o:"2", w:"odd count → the bigger heap's root IS the median, no arithmetic"},
+    {i:"add 5, add 1 (out of order)", o:"median 3", w:"new values may belong in either half — insert into one heap, then rebalance, or the halves interleave wrongly", t:"Edge"}
+  ],
+  hints:[
+    "Re-sorting per query is throwing work away. The median only cares about the boundary between the smaller half and the larger half — can you maintain just that boundary?",
+    "Two heaps: a max-heap holding the low half and a min-heap holding the high half. The median lives at the roots.",
+    "On add: push onto the low heap, move its root to the high heap, then if high outgrows low, move a root back. That three-step dance keeps every low ≤ every high and sizes within 1 — skipping it is the classic bug."
+  ],
+  sols:[
+    {n:"Sort on every query", h:"Append, sort, index the middle. Correct, and exactly what the problem is designed to punish.", t:"O(n log n) per query", s:"O(n)"},
+    {n:"Sorted insert", h:"Binary-search the position, insert into an array. Finding the spot is log n but the shift is O(n) — say this, then reach for heaps.", t:"O(n) per add", s:"O(n)"},
+    {n:"Two heaps", h:"Max-heap low half, min-heap high half, sizes within 1, rebalance by moving a root. O(log n) adds, O(1) medians — the expected answer.", t:"O(log n) add", s:"O(n)"}
+  ]
+}
+});
+
+/* ---------- binary search ---------- */
+Object.assign(PROBLEMS, {
+"binary-search": {
+  n:"Binary Search",
+  look:"which half holds it", key:"while left ≤ right",
+  desc:"Given a sorted array of distinct integers and a target, return its index or −1. Must run in O(log n).",
+  exs:[
+    {i:"[-1,0,3,5,9,12], target=9", o:"4", w:"mid lands on 3, too small → discard the left half including mid"},
+    {i:"[-1,0,3,5,9,12], target=2", o:"-1", w:"the loop ends with left > right — that crossing IS the not-found signal"},
+    {i:"[5], target=5", o:"0", w:"one element: left === right must still enter the loop — this is why the condition is ≤, not <", t:"Edge"}
+  ],
+  hints:[
+    "Sorted means one comparison against the middle tells you which half is now irrelevant. Halve, repeat.",
+    "Maintain the invariant: if the target exists, it lies in [left, right]. Every branch must shrink that window or you loop forever.",
+    "while (left ≤ right): mid = left + ((right − left) >> 1); equal → return; too small → left = mid + 1; too big → right = mid − 1. Write mid that way — left + right overflows in fixed-width languages, and say so."
+  ],
+  sols:[
+    {n:"Linear scan", h:"Walk the array. Only worth uttering to note it ignores the sortedness the problem paid for.", t:"O(n)", s:"O(1)"},
+    {n:"Recursive halving", h:"Same logic with the call stack holding your window. Clean, but the iterative form is what interviewers want to see you nail.", t:"O(log n)", s:"O(log n)"},
+    {n:"Iterative two-pointer", h:"left/right window, ≤ loop, mid ± 1 moves. Muscle memory — this exact template underpins a dozen harder problems.", t:"O(log n)", s:"O(1)"}
+  ]
+},
+"search-in-rotated-sorted-array": {
+  n:"Search in Rotated Sorted Array",
+  look:"the sorted half", key:"one half is always sorted",
+  desc:"A sorted array of distinct values was rotated at an unknown pivot. Find the target's index in O(log n) or return −1.",
+  exs:[
+    {i:"[4,5,6,7,0,1,2], target=0", o:"4", w:"mid=7: left half 4..7 is sorted and 0 isn't in it → search right"},
+    {i:"[4,5,6,7,0,1,2], target=3", o:"-1", w:"absent targets still terminate — every step discards half, same as vanilla binary search"},
+    {i:"[1], target=0", o:"-1", w:"no rotation at all is a legal input; code that hunts for the pivot first often breaks here", t:"Edge"}
+  ],
+  hints:[
+    "Rotation breaks global order but not all order. Look at nums[left] vs nums[mid] — what can you conclude about the left half?",
+    "One half is always properly sorted. Identify which (nums[left] ≤ nums[mid] → left half sorted), and you can range-check the target against it.",
+    "If the sorted half's range contains the target, recurse into it; otherwise take the other half. Use ≤ when comparing nums[left] with nums[mid] — mid can equal left in a two-element window, the classic slip."
+  ],
+  sols:[
+    {n:"Linear scan", h:"O(n) and ignores the structure. Name it and move on — the problem statement itself demands log n.", t:"O(n)", s:"O(1)"},
+    {n:"Find pivot, then two searches", h:"Binary-search the rotation point, then vanilla binary search in the correct segment. Correct and log n, but two phases means two chances for off-by-ones.", t:"O(log n)", s:"O(1)"},
+    {n:"One-pass sorted-half check", h:"Each step: decide which half is sorted, range-check the target, keep the right half. The expected answer — one loop, one invariant.", t:"O(log n)", s:"O(1)"}
+  ]
+},
+"koko-eating-bananas": {
+  n:"Koko Eating Bananas",
+  look:"the slowest workable speed", key:"binary-search the answer",
+  desc:"Koko eats at speed k bananas/hour, one pile per hour (a small pile still costs the full hour). Given piles and h hours, return the minimum k that finishes in time.",
+  exs:[
+    {i:"piles=[3,6,7,11], h=8", o:"4", w:"hours(4) = 1+2+2+3 = 8 fits; hours(3) = 9 doesn't — the boundary between them is the answer"},
+    {i:"piles=[30,11,23,4,20], h=5", o:"30", w:"h equals the pile count → she gets one hour per pile, so k must reach max(pile)"},
+    {i:"piles=[312884470], h=2", o:"156442235", w:"use ceil(pile/k) — integer division silently rounds down and undercounts hours, the classic bug", t:"Edge"}
+  ],
+  hints:[
+    "You can't derive k directly, but for any guessed k you can cheaply check 'does she finish?'. What does that buy you?",
+    "Feasibility is monotonic: if speed k works, every faster speed works. Monotonic yes/no over a range → binary-search the answer space [1, max(pile)].",
+    "hours(k) = Σ ceil(pile/k). If hours(mid) ≤ h, record mid and go lower (right = mid − 1); else left = mid + 1. This template generalises — ship capacity, split array largest sum are the same problem wearing different hats."
+  ],
+  sols:[
+    {n:"Try every speed from 1", h:"Increment k until hours(k) ≤ h. Correct, and O(max·n) — say it only to expose the monotonic structure.", t:"O(n·max)", s:"O(1)"},
+    {n:"Binary search on k", h:"Search [1, max(pile)] with the monotonic feasibility check. The expected answer; the insight is realising the ANSWER is the thing you bisect.", t:"O(n log max)", s:"O(1)"},
+    {n:"Binary search + early-exit check", h:"Same, but bail out of hours(k) the moment the running total exceeds h. Same big-O, faster in practice — a nice closing remark.", t:"O(n log max)", s:"O(1)"}
+  ]
+}
+});
+
+/* ---------- tree / graph ---------- */
+Object.assign(PROBLEMS, {
+"maximum-depth-of-binary-tree": {
+  n:"Maximum Depth of Binary Tree",
+  look:"the deepest leaf", key:"1 + max(children)",
+  desc:"Return the number of nodes along the longest path from the root down to the farthest leaf.",
+  exs:[
+    {i:"[3,9,20,null,null,15,7]", o:"3", w:"3 → 20 → 15 (or 7) — depth counts nodes, so a bare root is depth 1"},
+    {i:"[]", o:"0", w:"null → 0 is the base case that makes the whole recursion work; forget it and you dereference null", t:"Edge"},
+    {i:"[1,null,2]", o:"2", w:"a fully skewed tree is just a linked list — recursion depth equals n, worth mentioning for the space bound"}
+  ],
+  hints:[
+    "If someone told you the depth of each subtree, could you answer for the whole tree in one operation?",
+    "Answers flow up: depth(node) = 1 + max(depth(left), depth(right)). The tree computes itself bottom-up.",
+    "Base case first — null returns 0 — then the one-liner. Iteratively: BFS counting levels gives the same number without recursion, useful if the tree might be deep enough to blow the stack."
+  ],
+  sols:[
+    {n:"DFS path tracking", h:"Walk every root-to-leaf path carrying a counter, keep the max. Works, but it's the recursive formula with extra bookkeeping.", t:"O(n)", s:"O(h)"},
+    {n:"Postorder recursion", h:"return node ? 1 + max(depth(l), depth(r)) : 0. Three lines; the expected answer — say the null base case out loud.", t:"O(n)", s:"O(h)"},
+    {n:"BFS level count", h:"Peel the tree level by level with a queue, counting rounds. Same complexity, immune to stack overflow on skewed trees.", t:"O(n)", s:"O(n)"}
+  ]
+},
+"binary-tree-level-order-traversal": {
+  n:"Binary Tree Level Order Traversal",
+  look:"one level at a time", key:"queue length = the level",
+  desc:"Return the values of a binary tree grouped level by level, left to right, as a list of lists.",
+  exs:[
+    {i:"[3,9,20,null,null,15,7]", o:"[[3],[9,20],[15,7]]", w:"the queue holds exactly [9,20] when level 2 starts — its length is the level size"},
+    {i:"[]", o:"[]", w:"guard the empty root before touching the queue, or you enqueue null and crash", t:"Edge"},
+    {i:"[1]", o:"[[1]]", w:"one node, one level — the snapshot-length loop handles it with zero special-casing"}
+  ],
+  hints:[
+    "BFS visits in level order already — the only real problem is knowing where one level ends and the next begins.",
+    "The queue's length before you start draining is exactly one level. Snapshot it.",
+    "Loop: size = queue.length; pop exactly size nodes into one list, pushing their children behind them. Reading queue.length live inside the loop mixes levels — snapshot first, the classic bug."
+  ],
+  sols:[
+    {n:"DFS with depth labels", h:"Recurse carrying depth, append node.val to result[depth]. Neat, and a good backup if asked to do it without a queue.", t:"O(n)", s:"O(h)"},
+    {n:"BFS with (node, level) pairs", h:"Tag every queued node with its level. Works, but you're storing what the queue's shape already tells you.", t:"O(n)", s:"O(n)"},
+    {n:"BFS with level-size snapshot", h:"Drain exactly queue.length nodes per round — that batch IS the level. The expected answer, and the template for zigzag, right-side view, and friends.", t:"O(n)", s:"O(n)"}
+  ]
+},
+"validate-binary-search-tree": {
+  n:"Validate Binary Search Tree",
+  look:"the inherited bounds", key:"(lo, hi) range per node",
+  desc:"Decide whether a binary tree is a valid BST: every node's left subtree holds strictly smaller values, right subtree strictly larger — subtree-wide, not just child-wide. Duplicates are invalid.",
+  exs:[
+    {i:"[2,1,3]", o:"true", w:"1 < 2 < 3 and both subtrees inherit consistent bounds"},
+    {i:"[5,1,4,null,null,3,6]", o:"false", w:"the canonical killer: 4 > 5 locally looks fine to a parent-child check, but 3 sits in 5's RIGHT subtree while being < 5", t:"Edge"},
+    {i:"[2,2,2]", o:"false", w:"duplicates fail — bounds are strict, so use < and >, not ≤"}
+  ],
+  hints:[
+    "Comparing each node with its children passes trees that are wrong. What constraint does a node inherit from ALL of its ancestors, not just its parent?",
+    "Every node lives in a range (lo, hi): going left tightens hi to the node's value, going right tightens lo. A node outside its inherited range sinks the tree.",
+    "validate(node, lo, hi): fail unless lo < node.val < hi; recurse left with (lo, val) and right with (val, hi). Seed with ±Infinity. Alternative: inorder traversal must be STRICTLY ascending — equal neighbours mean invalid."
+  ],
+  sols:[
+    {n:"Subtree max/min per node", h:"For each node, scan its whole left subtree for the max and right for the min. Correct and O(n²) on skewed trees — the honest starting point.", t:"O(n²)", s:"O(h)"},
+    {n:"Inorder strictly ascending", h:"Inorder a BST and you get sorted order; track the previous value and demand prev < current at every step. Elegant, easy to state.", t:"O(n)", s:"O(h)"},
+    {n:"DFS with (lo, hi) bounds", h:"Pass tightening bounds down; each node checks membership in O(1). The expected answer — and cite [5,1,4,null,null,3,6] as why parent-child checking dies.", t:"O(n)", s:"O(h)"}
+  ]
+},
+"course-schedule": {
+  n:"Course Schedule",
+  look:"a cycle in the prereqs", key:"Kahn: drain in-degree 0",
+  desc:"Given numCourses and prerequisite pairs [a, b] meaning b must precede a, decide whether every course can be finished — i.e. whether the directed graph is acyclic.",
+  exs:[
+    {i:"n=2, [[1,0]]", o:"true", w:"0 → 1 is a straight line; any topological order works"},
+    {i:"n=2, [[1,0],[0,1]]", o:"false", w:"0 and 1 each wait for the other — a cycle means no valid order exists", t:"Edge"},
+    {i:"n=3, [[1,0]]", o:"true", w:"course 2 has no edges at all — isolated nodes must still be counted as processable"}
+  ],
+  hints:[
+    "When is finishing impossible? Not because the graph is big — because some course transitively requires itself. You're detecting a cycle.",
+    "A course with no unmet prerequisites (in-degree 0) can always be taken now. Take it, and its dependents each lose a prerequisite.",
+    "Kahn's: compute in-degrees, queue every 0, pop-count-decrement, enqueue nodes that hit 0. Finished count < n → a cycle held the rest hostage. DFS alternative: three states (unvisited / in-stack / done); meeting an in-stack node is the cycle."
+  ],
+  sols:[
+    {n:"DFS from every node, fresh visited", h:"From each course, walk prerequisites looking for a repeat. Re-explores the same subgraph repeatedly — name it, discard it.", t:"O(V·E)", s:"O(V)"},
+    {n:"DFS with three colours", h:"White/grey/black; hitting grey mid-path is a back edge, i.e. a cycle. One pass, and the classic follow-up (return the order) falls out of the finish times.", t:"O(V+E)", s:"O(V)"},
+    {n:"Kahn's algorithm (BFS)", h:"Repeatedly take in-degree-0 courses and relax their dependents; processed < n means a cycle. The expected answer, and it hands you the schedule itself for free.", t:"O(V+E)", s:"O(V)"}
+  ]
+},
+"number-of-provinces": {
+  n:"Number of Provinces",
+  look:"connected components", key:"count the DFS launches",
+  desc:"Given an n×n adjacency matrix where isConnected[i][j] = 1 means cities i and j are directly linked, return the number of provinces — groups connected directly or transitively.",
+  exs:[
+    {i:"[[1,1,0],[1,1,0],[0,0,1]]", o:"2", w:"0–1 form one province; 2 stands alone"},
+    {i:"[[1,0,0],[0,1,0],[0,0,1]]", o:"3", w:"no edges beyond the diagonal → every city is its own province", t:"Edge"},
+    {i:"[[1,1],[1,1]]", o:"1", w:"the matrix is symmetric — don't double-count by treating i→j and j→i as different edges"}
+  ],
+  hints:[
+    "Transitive friendship is graph reachability. What's the graph-theory name for a maximal reachable group?",
+    "Connected components. One full traversal from any city marks its entire province.",
+    "Loop cities 0..n−1: if unvisited, increment the count and DFS/BFS-flood its component via the matrix row. Each launch = one province. Union-find alternative: union every 1-cell, count distinct roots — add path compression and rank or the trees degrade."
+  ],
+  sols:[
+    {n:"Per-pair reachability checks", h:"Ask 'are i and j connected?' for every pair and group from that. Recomputes the same floods endlessly — only useful as a foil.", t:"O(n³)", s:"O(n)"},
+    {n:"DFS launch count", h:"One visited array; every time the outer loop finds an unvisited city, that's a new province — flood it. The cleanest thing to write live.", t:"O(n²)", s:"O(n)"},
+    {n:"Union-find", h:"Union each connected pair, then count roots. With path compression + union by rank it's effectively linear in the matrix — and it's the answer that scales to streaming edges.", t:"O(n² α(n))", s:"O(n)"}
+  ]
+}
+});
+
+/* ---------- dp ---------- */
+Object.assign(PROBLEMS, {
+"house-robber": {
+  n:"House Robber",
+  look:"take it or skip it", key:"max(dp[i−1], dp[i−2]+x)",
+  desc:"Rob houses along a street for maximum total cash, but never two adjacent houses. Return the best haul.",
+  exs:[
+    {i:"[1,2,3,1]", o:"4", w:"rob 1 + 3 — the greedy 'take the biggest' would grab 3 and lose"},
+    {i:"[2,7,9,3,1]", o:"12", w:"2 + 9 + 1: skipping can pay twice in a row later — that's why it's dp, not greedy"},
+    {i:"[5]", o:"5", w:"one house has no neighbour; seed the recurrence so dp[0] = nums[0] rather than indexing dp[−1]", t:"Edge"}
+  ],
+  hints:[
+    "Stand at the last house. Either you rob it or you don't — what does each choice reduce the problem to?",
+    "dp[i] = max(dp[i−1], dp[i−2] + nums[i]): skip house i and keep the best through i−1, or take it plus the best through i−2.",
+    "You only ever read the previous two values — collapse the array to two rolling variables (prev, prevPrev), updating both each step. Get the seed cases (0 and 1 houses) right before the loop."
+  ],
+  sols:[
+    {n:"Recurse on take/skip", h:"rob(i) = max(rob(i−1), rob(i−2)+nums[i]) with no memo — exponential branching. State it to surface the overlapping subproblems, then cache.", t:"O(2ⁿ)", s:"O(n)"},
+    {n:"DP array", h:"Fill dp left to right with the recurrence. Linear, obviously correct, easy to walk through on the whiteboard.", t:"O(n)", s:"O(n)"},
+    {n:"Two rolling variables", h:"prev and prevPrev are the entire state. Same recurrence, O(1) space — the polished final answer.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"unique-paths": {
+  n:"Unique Paths",
+  look:"paths into each cell", key:"up + left",
+  desc:"A robot starts at the top-left of an m×n grid and moves only right or down. Count the distinct paths to the bottom-right corner.",
+  exs:[
+    {i:"m=3, n=7", o:"28", w:"every cell's count is the sum of the cell above and the cell to its left"},
+    {i:"m=3, n=2", o:"3", w:"small enough to enumerate by hand — a good sanity check before trusting the table"},
+    {i:"m=1, n=1", o:"1", w:"start IS the finish: one path of zero moves; the first row and column are all 1s, which seeds everything", t:"Edge"}
+  ],
+  hints:[
+    "The only ways into any cell are from above or from the left. What does that say about the number of paths reaching it?",
+    "paths(r, c) = paths(r−1, c) + paths(r, c−1), with the first row and first column fixed at 1.",
+    "Fill row by row; better, keep ONE row and update in place — row[c] += row[c−1] makes row[c] the fresh 'up' plus the fresh 'left'. Closed form: every path is m+n−2 moves choosing m−1 downs → C(m+n−2, m−1)."
+  ],
+  sols:[
+    {n:"Recursive branching", h:"Branch right/down from the start until you hit the corner. Exponential — its only job is revealing the shared subproblems.", t:"O(2^(m+n))", s:"O(m+n)"},
+    {n:"1-D rolling row DP", h:"One row, updated left to right per grid row. The expected answer, and it flexes directly into Unique Paths II when obstacles show up.", t:"O(m·n)", s:"O(n)"},
+    {n:"Combinatorics", h:"C(m+n−2, m−1), computed multiplicatively to dodge factorial overflow. Say it last — it wins the follow-up but skips the dp reasoning interviews probe for.", t:"O(min(m,n))", s:"O(1)"}
+  ]
+},
+"coin-change": {
+  n:"Coin Change",
+  look:"fewest coins per amount", key:"dp over amounts, ∞ init",
+  desc:"Given coin denominations (unlimited supply) and a target amount, return the fewest coins that make it exactly, or −1 if impossible.",
+  exs:[
+    {i:"coins=[1,2,5], amount=11", o:"3", w:"5+5+1 — dp[11] = 1 + min(dp[10], dp[9], dp[6])"},
+    {i:"coins=[1,3,4], amount=6", o:"2", w:"greedy grabs 4+1+1 = 3 coins; 3+3 = 2 wins — the canonical proof greedy fails", t:"Edge"},
+    {i:"coins=[2], amount=3", o:"-1", w:"unreachable amounts stay at the infinity sentinel — translate that to −1 at the end, don't return ∞"}
+  ],
+  hints:[
+    "Largest-coin-first feels right and is wrong — [1,3,4] with target 6 breaks it. What smaller question would let you build up to the target?",
+    "dp[a] = fewest coins for amount a. The last coin used was some c, so dp[a] = 1 + min over coins of dp[a − c].",
+    "Init dp[1..amount] to Infinity, dp[0] = 0 (zero coins make zero — the seed everything grows from). Fill amounts 1→target, skipping c > a. Return dp[amount] === Infinity ? −1 : dp[amount]."
+  ],
+  sols:[
+    {n:"Greedy largest-first", h:"Take the biggest coin that fits, repeat. Fails [1,3,4]→6; lead with the counterexample to show you know WHY you're reaching for dp.", t:"O(n log n)", s:"O(1)"},
+    {n:"BFS on amounts", h:"Each coin subtraction is an edge; fewest coins = shortest path from amount to 0. Legit and sometimes faster in practice, with visited-set pruning.", t:"O(amount·n)", s:"O(amount)"},
+    {n:"Bottom-up DP", h:"One array over amounts, infinity init, dp[0]=0, min over coins per cell. The expected answer — unbounded coins is why the amount loop is outermost and forwards.", t:"O(amount·n)", s:"O(amount)"}
+  ]
+},
+"partition-equal-subset-sum": {
+  n:"Partition Equal Subset Sum",
+  look:"a subset hitting total/2", key:"1-D dp, sum backwards",
+  desc:"Decide whether an array of positive integers can be split into two subsets with equal sums.",
+  exs:[
+    {i:"[1,5,11,5]", o:"true", w:"total 22 → hunt a subset summing 11; {11} does it — the problem is subset-sum in disguise"},
+    {i:"[1,2,3,5]", o:"false", w:"total 11 is odd — no split can possibly be equal, return false before any dp runs", t:"Edge"},
+    {i:"[2,2,3,5]", o:"false", w:"even total (12) guarantees nothing — no subset makes 6 here; parity is a gate, not a proof"}
+  ],
+  hints:[
+    "Two equal halves each carry total/2. When can you reject instantly, and what single question remains after that?",
+    "Odd total → false immediately. Otherwise: does any subset sum to exactly total/2? Classic 0/1 subset-sum.",
+    "dp[s] = 'sum s reachable', dp[0] = true. Per number x, update s from total/2 DOWN to x: dp[s] |= dp[s − x]. Iterating forwards lets x count twice in one pass — the backwards loop IS the 0/1 constraint."
+  ],
+  sols:[
+    {n:"Enumerate subsets", h:"2ⁿ subsets, check each sum. Only worth saying to expose that the target total/2 is small and the real dimension to exploit.", t:"O(2ⁿ)", s:"O(n)"},
+    {n:"2-D dp[i][s]", h:"Reachability of sum s using the first i numbers — take x or skip x. Correct and easy to explain; the 2-D table is what you compress next.", t:"O(n·sum)", s:"O(n·sum)"},
+    {n:"1-D boolean dp, backwards", h:"One row over sums, each number swept right-to-left so it's used at most once. The expected answer — the loop direction is the whole interview.", t:"O(n·sum)", s:"O(sum)"}
+  ]
+}
+});
+
+/* ---------- one-offs ---------- */
+Object.assign(PROBLEMS, {
+"majority-element": {
+  n:"Majority Element",
+  look:"the >n/2 survivor", key:"Boyer–Moore vote",
+  desc:"Return the element appearing more than ⌊n/2⌋ times. It is guaranteed to exist.",
+  exs:[
+    {i:"[3,2,3]", o:"3", w:"3 appears twice out of three — strictly more than half"},
+    {i:"[2,2,1,1,1,2,2]", o:"2", w:"the count dips to zero mid-scan and the candidate resets — the vote still lands on 2 by the end"},
+    {i:"[1]", o:"1", w:"the guarantee matters: without it, Boyer–Moore's survivor needs a second verification pass — say so unprompted", t:"Edge"}
+  ],
+  hints:[
+    "More than half means the majority outnumbers everyone else combined. What happens if every majority vote cancels against one minority vote?",
+    "Pair each majority element against a different element and both vanish — the majority still has votes left over. That cancellation argument is Boyer–Moore.",
+    "Keep candidate and count: count 0 → adopt the current element; matches increment, mismatches decrement. One pass, O(1) space. If majority weren't guaranteed, re-count the survivor to confirm."
+  ],
+  sols:[
+    {n:"Hash map counts", h:"Count everything, return the key exceeding n/2. Instant to write — say it first, then note the O(n) memory you're about to delete.", t:"O(n)", s:"O(n)"},
+    {n:"Sort and take the middle", h:"Anything with >n/2 copies must occupy index n/2 after sorting. One elegant line, at the cost of the sort.", t:"O(n log n)", s:"O(1)"},
+    {n:"Boyer–Moore voting", h:"Cancel majority against minority; the candidate left standing is the answer. The expected finale — explain the cancellation, not just the code.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"find-all-numbers-disappeared-in-an-array": {
+  n:"Find All Numbers Disappeared in an Array",
+  look:"unvisited home slots", key:"negate index x−1",
+  desc:"Given an array of n integers where each value lies in [1, n], return every number in [1, n] that never appears. Aim for O(n) time with no extra space beyond the output.",
+  exs:[
+    {i:"[4,3,2,7,8,2,3,1]", o:"[5,6]", w:"slots 4 and 5 (homes of values 5 and 6) are never visited, so they stay positive"},
+    {i:"[1,1]", o:"[2]", w:"the second 1 re-negates slot 0 — read values with abs() or duplicates corrupt your indices, the classic bug", t:"Edge"},
+    {i:"[1,2,3]", o:"[]", w:"a permutation marks every slot; an empty answer is a valid answer"}
+  ],
+  hints:[
+    "A set solves it in O(n) space. The values are 1..n and the indices are 0..n−1 — that's not a coincidence, it's the storage you're allowed to use.",
+    "The array is its own hash set: value x can mark its home slot x−1. You need a mark that doesn't destroy the value living there.",
+    "Pass 1: for each value, flip index abs(x)−1 negative (abs, because the value may already be marked). Pass 2: indices still positive are the missing numbers, i+1 each. Restore signs after if the interviewer objects to mutation."
+  ],
+  sols:[
+    {n:"Set difference", h:"Put values in a set, scan 1..n for absentees. The 30-second baseline — offer it, then chase the O(1)-space follow-up you know is coming.", t:"O(n)", s:"O(n)"},
+    {n:"Sort and scan", h:"Sort, then walk 1..n against the sorted values. Trades the set's memory for a sort — rarely the right trade, worth one sentence.", t:"O(n log n)", s:"O(1)"},
+    {n:"Negation marking", h:"Value x negates slot x−1; the still-positive slots name the missing numbers. The expected answer — the abs() read is where people faceplant.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"rotate-array": {
+  n:"Rotate Array",
+  look:"a shifted view in place", key:"k %= n, triple reverse",
+  desc:"Rotate an array right by k steps, in place. k may exceed the array's length.",
+  exs:[
+    {i:"[1,2,3,4,5,6,7], k=3", o:"[5,6,7,1,2,3,4]", w:"the last 3 elements wrap to the front — the answer is two blocks swapped"},
+    {i:"[1,2], k=3", o:"[2,1]", w:"k %= n FIRST — k=3 on n=2 is really k=1, and skipping the mod loops or over-rotates", t:"Edge"},
+    {i:"[-1], k=0", o:"[-1]", w:"k=0 (and any k ≡ 0 mod n) must be an untouched no-op"}
+  ],
+  hints:[
+    "Rotating one step at a time is O(n·k). Look at the output: it's the original's last k elements, then the first n−k — two intact blocks.",
+    "Reversing the whole array puts both blocks in the right PLACE but each internally backwards. What fixes a backwards block?",
+    "k %= n, then three reversals: whole array, first k, remaining n−k. Nail the boundaries — reverse(0, n−1), reverse(0, k−1), reverse(k, n−1); the k−1/k seam is the classic off-by-one."
+  ],
+  sols:[
+    {n:"Rotate one step, k times", h:"Shift everything right, k rounds. O(n·k) and everyone's first instinct — voice it, then bury it.", t:"O(n·k)", s:"O(1)"},
+    {n:"Copy with index math", h:"result[(i+k) % n] = nums[i], then copy back. Clean and hard to get wrong — the pragmatic answer when O(n) extra space is allowed.", t:"O(n)", s:"O(n)"},
+    {n:"Triple reverse", h:"Reverse all, reverse the first k, reverse the rest — in place, O(1) space. The expected answer; the cyclic-replacement variant exists but its cycle-counting is fiddlier than it's worth live.", t:"O(n)", s:"O(1)"}
+  ]
+}
+});
+
+/* ---------- greedy ---------- */
+Object.assign(PROBLEMS, {
+"jump-game": {
+  n:"Jump Game",
+  look:"the furthest reachable index", key:"i ≤ reach",
+  desc:"You start at index 0 of an array where nums[i] is your maximum jump length from i. Return true if you can reach the last index.",
+  exs:[
+    {i:"[2,3,1,1,4]", o:"true", w:"0→1→4 — the running reach covers the end before you get there"},
+    {i:"[3,2,1,0,4]", o:"false", w:"every route funnels into index 3, which has jump 0 — reach stalls at 3"},
+    {i:"[0]", o:"true", w:"you are already standing on the last index; no jump is required", t:"Edge"}
+  ],
+  hints:[
+    "You never need the actual path. What single number summarises everything the prefix you've walked can still do for you?",
+    "Track the furthest index reachable so far. The moment your loop index outruns it, you are stranded forever.",
+    "reach = 0; for each i: if i > reach return false, else reach = max(reach, i + nums[i]). Fall out of the loop → true. Remember [0] alone is true — don't demand a jump."
+  ],
+  sols:[
+    {n:"Backtracking over jumps", h:"From each index try every jump length recursively. Exponential — name it to show the search space, then abandon it.", t:"O(2ⁿ)", s:"O(n)"},
+    {n:"DP reachable flags", h:"good[i] = some j ≤ i + nums[i] with good[j], filled right-to-left. Correct, quadratic, and one refactor away from the greedy.", t:"O(n²)", s:"O(n)"},
+    {n:"Greedy furthest reach", h:"One pass keeping max(i + nums[i]); fail the instant i passes it. The expected answer — lead with it.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"jump-game-ii": {
+  n:"Jump Game II",
+  look:"the current BFS layer's edge", key:"i == end → jumps++",
+  desc:"Same setup as Jump Game, but reaching the last index is guaranteed; return the minimum number of jumps to get there.",
+  exs:[
+    {i:"[2,3,1,1,4]", o:"2", w:"index 0 → 1 → 4; each jump is one BFS level over a contiguous range"},
+    {i:"[2,3,0,1,4]", o:"2", w:"you never pick a landing spot — you pick the layer whose reach covers the goal"},
+    {i:"[1]", o:"0", w:"already at the last index — the loop must not run, or you count a phantom jump", t:"Edge"}
+  ],
+  hints:[
+    "Minimum number of steps, where each position fans out to a range of neighbours. Which classic algorithm does 'minimum steps' scream?",
+    "It's BFS without a queue: everything reachable in j jumps is one contiguous window, and the next window ends at the furthest reach from the current one.",
+    "Track end (this layer's edge) and farthest; when i reaches end, jumps++ and end = farthest. Loop i only to n−2 — touching the last index must not open another layer."
+  ],
+  sols:[
+    {n:"DP minimum jumps", h:"dp[i] = fewest jumps to i, relaxed over every index in range. Quadratic, but it proves you see the subproblem.", t:"O(n²)", s:"O(n)"},
+    {n:"Explicit BFS", h:"Queue of indices, visited set, level counter. Linear, but all that machinery collapses because each level is a contiguous range.", t:"O(n)", s:"O(n)"},
+    {n:"Greedy layers", h:"Implicit BFS with two integers: layer edge and furthest reach. Say the BFS framing out loud — it's what makes the greedy obviously correct.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"gas-station": {
+  n:"Gas Station",
+  look:"a running tank going negative", key:"deficit → restart at i+1",
+  desc:"n stations on a circle, gas[i] to collect and cost[i] to reach the next station. Return the unique starting index that completes the loop, or −1 if none exists.",
+  exs:[
+    {i:"gas=[1,2,3,4,5], cost=[3,4,5,1,2]", o:"3", w:"total gas ≥ total cost, so an answer exists; deficits eliminate starts 0–2 in one pass"},
+    {i:"gas=[2,3,4], cost=[3,4,3]", o:"-1", w:"total gas 9 < total cost 10 — no start can ever work", t:"Edge"},
+    {i:"gas=[5,1,2,3,4], cost=[4,4,1,5,1]", o:"4", w:"the tank going negative at i rules out every start up to and including i, not just the one you tried"}
+  ],
+  hints:[
+    "Brute force restarts the simulation n times. What does a failed run from start s actually tell you about the starts between s and the failure point?",
+    "If the tank first goes negative arriving at i, no start in (s, i] works either — each would reach i with even less fuel. And total gas ≥ total cost guarantees some start succeeds.",
+    "One pass: tank += gas[i] − cost[i]; if tank < 0, candidate = i+1 and tank = 0. Accumulate the grand total alongside; return −1 if it's negative, else candidate. No second verification loop — the feasibility fact covers it."
+  ],
+  sols:[
+    {n:"Simulate every start", h:"Run the full circle from each station until one survives. Correct, quadratic, and the baseline to beat.", t:"O(n²)", s:"O(1)"},
+    {n:"Minimum prefix", h:"Take cumulative surplus of gas−cost; the answer starts just after its lowest point. Same insight wearing prefix-sum clothes.", t:"O(n)", s:"O(n)"},
+    {n:"Reset-on-deficit greedy", h:"Reset the candidate whenever the tank dips below zero, and let total ≥ 0 certify the survivor. The expected answer.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"best-time-to-buy-and-sell-stock": {
+  n:"Best Time to Buy and Sell Stock",
+  look:"the cheapest day so far", key:"price − min so far",
+  desc:"Given daily prices, buy on one day and sell on a later day. Return the maximum profit, or 0 if no profitable trade exists.",
+  exs:[
+    {i:"[7,1,5,3,6,4]", o:"5", w:"buy at 1, sell at 6 — the best sell is always measured against the running minimum"},
+    {i:"[7,6,4,3,1]", o:"0", w:"strictly falling — return 0, not the least-bad negative trade", t:"Edge"},
+    {i:"[2,4,1]", o:"2", w:"the global minimum (1) has no seller after it; profit pairs each price with the min seen before it"}
+  ],
+  hints:[
+    "For each sell day, which buy day would you have wanted? Can you know that in O(1) as you sweep left to right?",
+    "Hold the minimum price seen so far; the best trade selling today is today's price minus that minimum.",
+    "minP = ∞, best = 0; per price: best = max(best, p − minP), then minP = min(minP, p). Profit before min-update keeps the buy strictly at-or-before the sell — never pair a sell with a later buy."
+  ],
+  sols:[
+    {n:"All pairs", h:"Try every buy/sell pair with buy first. Say it exists, quote the quadratic cost, and move on immediately.", t:"O(n²)", s:"O(1)"},
+    {n:"Kadane on daily deltas", h:"Max subarray over price differences equals max profit — a nice bridge if the interviewer likes reductions.", t:"O(n)", s:"O(1)"},
+    {n:"Running minimum", h:"One pass, two variables: cheapest day so far and best profit against it. The expected answer and the one to say first.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"maximum-subarray": {
+  n:"Maximum Subarray",
+  look:"a negative running sum", key:"sum < 0 → reset",
+  desc:"Return the largest sum of any non-empty contiguous subarray.",
+  exs:[
+    {i:"[-2,1,-3,4,-1,2,1,-5,4]", o:"6", w:"[4,−1,2,1] — a small dip is worth carrying while the running sum stays positive"},
+    {i:"[-3,-1,-2]", o:"-1", w:"empty subarray is NOT allowed — all-negative input must return the largest element, never 0", t:"Edge"},
+    {i:"[5,4,-1,7,8]", o:"23", w:"the whole array wins; resetting too eagerly on any negative element loses this"}
+  ],
+  hints:[
+    "For each index, ask: what is the best subarray ending exactly here, and how does it relate to the best one ending at the previous index?",
+    "Kadane — best-ending-here = max(x, best-ending-previous + x). A negative running prefix can only drag you down, so drop it and restart at x.",
+    "cur = max(x, cur + x); best = max(best, cur). Initialise both to nums[0], not 0 — seeding best with 0 silently breaks all-negative arrays."
+  ],
+  sols:[
+    {n:"All subarrays with running sums", h:"Fix a start, extend the end, track the max. Quadratic; quote it and pivot.", t:"O(n²)", s:"O(1)"},
+    {n:"Divide and conquer", h:"Best is in the left half, the right half, or crossing the middle. Worth naming — it's the follow-up framing — but it loses to Kadane.", t:"O(n log n)", s:"O(log n)"},
+    {n:"Kadane", h:"One pass, reset the running sum when it goes negative. The expected answer; be ready to reconstruct the actual subarray as a follow-up.", t:"O(n)", s:"O(1)"}
+  ]
+}
+});
+
+/* ---------- hash ---------- */
+Object.assign(PROBLEMS, {
+"valid-anagram": {
+  n:"Valid Anagram",
+  look:"matching letter counts", key:"count up in s, down in t",
+  desc:"Return true if t is an anagram of s — the same letters with the same multiplicities.",
+  exs:[
+    {i:'s="anagram", t="nagaram"', o:"true", w:"identical multiset of letters, order irrelevant"},
+    {i:'s="rat", t="car"', o:"false", w:"same length is not enough — every individual count must match"},
+    {i:'s="a", t="ab"', o:"false", w:"check lengths first — unequal lengths can never be anagrams and it exits before any counting", t:"Edge"}
+  ],
+  hints:[
+    "An anagram is equality of letters as a multiset. What is the cheapest fingerprint of a multiset?",
+    "Count characters once: increment for every letter of s, decrement for every letter of t. An anagram leaves all counts at zero.",
+    "Length check, then one 26-slot array over both strings; if any count dips below zero during the t pass you can fail fast. Volunteer the unicode follow-up — swap the array for a map — before they ask."
+  ],
+  sols:[
+    {n:"Sort and compare", h:"Sort both strings and test equality. Say this first — it's one line — then improve it.", t:"O(n log n)", s:"O(n)"},
+    {n:"Two count maps", h:"Build a frequency map per string and compare. Linear, but double the bookkeeping you need.", t:"O(n)", s:"O(k)"},
+    {n:"Single count array", h:"One 26-slot array, +1 for s and −1 for t, then verify all zeros. The tidy expected answer for lowercase input.", t:"O(n)", s:"O(1)"}
+  ]
+}
+});
+
+/* ---------- two pointers ---------- */
+Object.assign(PROBLEMS, {
+"two-sum-ii-input-array-is-sorted": {
+  n:"Two Sum II - Input Array Is Sorted",
+  look:"the sum vs target", key:"too big → r−−, too small → l++",
+  desc:"In a 1-indexed sorted array, find the two numbers summing to target and return their indices. Exactly one solution exists, and constant extra space is the point of the problem.",
+  exs:[
+    {i:"numbers=[2,7,11,15], target=9", o:"[1,2]", w:"2+7 — the pointers close in on the answer from both ends"},
+    {i:"numbers=[2,3,4], target=6", o:"[1,3]", w:"2+4 — you may not use the same element twice, and l < r enforces that for free"},
+    {i:"numbers=[-1,0], target=-1", o:"[1,2]", w:"answers are 1-indexed — returning [0,1] is the classic off-by-one here", t:"Edge"}
+  ],
+  hints:[
+    "Plain Two Sum's hash map ignores the sortedness completely. What does sorted order let you conclude from a single comparison of one candidate pair?",
+    "Pointers at both ends: if the sum is too big, the rightmost element is too big for every possible partner — discard it. Too small, discard the left one.",
+    "while l < r: sum vs target, shrink the losing side, stop on equality. Return [l+1, r+1] — the 1-indexing is where this one bites."
+  ],
+  sols:[
+    {n:"All pairs", h:"Quadratic scan of every pair. Mention and discard.", t:"O(n²)", s:"O(1)"},
+    {n:"Hash map", h:"The unsorted Two Sum answer. It works, but it spends O(n) memory to ignore the sort — say exactly that, then do better.", t:"O(n)", s:"O(n)"},
+    {n:"Two pointers", h:"Converge from the ends, shrinking whichever side loses the comparison. The expected answer and the pattern half this list reuses.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"remove-duplicates-from-sorted-array": {
+  n:"Remove Duplicates from Sorted Array",
+  look:"the next new value", key:"slow writes, fast scans",
+  desc:"Remove duplicates in-place from a sorted array so each value appears once, and return the count k with the first k slots holding the result in order.",
+  exs:[
+    {i:"[1,1,2]", o:"2 → nums=[1,2,_]", w:"only the first k slots are judged — what sits past them is irrelevant"},
+    {i:"[0,0,1,1,1,2,2,3,3,4]", o:"5 → nums=[0,1,2,3,4,…]", w:"fast skips whole runs; slow marks exactly where the next survivor lands"},
+    {i:"[7]", o:"1", w:"single element — start slow at 1 so the loop never touches index 0, which is always correct as-is", t:"Edge"}
+  ],
+  hints:[
+    "Sorted means every duplicate sits next to its twin. Where do the survivors need to end up, and can you place each one the moment you meet it?",
+    "Two pointers over one array: fast reads everything, slow is the next write slot; write only when the value differs from the last one kept.",
+    "slow = 1; for fast in 1…n−1: if nums[fast] ≠ nums[slow−1], nums[slow++] = nums[fast]. Return slow itself — returning slow+1 or last-index is the standard fencepost slip."
+  ],
+  sols:[
+    {n:"Delete duplicates in place", h:"Splice out each duplicate as you find it. Every deletion shifts the tail — quadratic for no benefit.", t:"O(n²)", s:"O(1)"},
+    {n:"Copy through a set", h:"Uniques into a new structure, then back. Linear but violates the in-place requirement — name it only to reject it.", t:"O(n)", s:"O(n)"},
+    {n:"Slow/fast pointers", h:"Overwrite forward as you scan; slow never passes fast, so nothing needed is lost. The expected answer.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"container-with-most-water": {
+  n:"Container With Most Water",
+  look:"the shorter wall", key:"move the shorter pointer",
+  desc:"Vertical lines of given heights stand on the x-axis; choose two that hold the most water between them. Area = min(h[l], h[r]) · (r − l).",
+  exs:[
+    {i:"[1,8,6,2,5,4,8,3,7]", o:"49", w:"heights 8 and 7 at width 7 — the max is found without checking most pairs"},
+    {i:"[1,1]", o:"1", w:"minimum input size two — width 1 times height 1, and the loop runs exactly once", t:"Edge"},
+    {i:"[8,1,8]", o:"16", w:"the middle wall never matters — capacity is capped by the shorter of the two chosen walls"}
+  ],
+  hints:[
+    "Start with the widest container. Any narrower one only wins by being taller — which of the two current walls could possibly be part of a taller pair?",
+    "Moving the taller wall inward can never help: width shrinks and min height stays capped by the shorter wall. So the shorter wall is dead — move it.",
+    "l = 0, r = n−1; take min·width each step, advance the shorter side (either on ties). Move exactly one pointer per step — moving both can hop clean over the optimal pair."
+  ],
+  sols:[
+    {n:"All pairs", h:"Compute the area of every pair. Quadratic; state it to anchor the improvement.", t:"O(n²)", s:"O(1)"},
+    {n:"Pruned brute force", h:"Skip any left wall no taller than one already tried — same height at less width can't win. Better constants, same worst case.", t:"O(n²)", s:"O(1)"},
+    {n:"Two pointers", h:"Shrink from the shorter side; the discard argument is the whole interview, so say it before you code it.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"3sum": {
+  n:"3Sum",
+  look:"a fixed first element", key:"sort → two-pointer the pair",
+  desc:"Return every unique triplet of values summing to zero. The output must contain no duplicate triplets.",
+  exs:[
+    {i:"[-1,0,1,2,-1,-4]", o:"[[-1,-1,2],[-1,0,1]]", w:"sort first — each fixed i reduces to Two Sum II on the suffix"},
+    {i:"[0,0,0,0]", o:"[[0,0,0]]", w:"heavy duplicates must still yield one triplet — dedupe at i and again after each hit", t:"Edge"},
+    {i:"[0,1,1]", o:"[]", w:"no triplet sums to zero — return an empty list, not null"}
+  ],
+  hints:[
+    "Fix the first element. What problem remains for the other two — and haven't you already solved that on a sorted array?",
+    "Sort, then for each index i run the two-pointer Two Sum on nums[i+1..] with target −nums[i].",
+    "Skip nums[i] == nums[i−1] at the fixed index; after recording a hit, walk l past every equal value (r follows symmetrically). Break the outer loop once nums[i] > 0 — a positive smallest element can't reach zero."
+  ],
+  sols:[
+    {n:"Triple loop + set", h:"Try every triplet and dedupe through a set of sorted tuples. Cubic — say it only to establish the baseline.", t:"O(n³)", s:"O(n)"},
+    {n:"Hash two-sum per fix", h:"For each i, hash-scan the rest for the complement. Quadratic, but the dedupe logic gets ugly fast — the sort earns its keep.", t:"O(n²)", s:"O(n)"},
+    {n:"Sort + two pointers", h:"Fix one, converge two, dedupe as you go. The expected answer; the dedupe rules are where candidates actually fail.", t:"O(n²)", s:"O(1)"}
+  ]
+}
+});
+
+/* ---------- sliding window ---------- */
+Object.assign(PROBLEMS, {
+"minimum-window-substring": {
+  n:"Minimum Window Substring",
+  look:"a satisfied need count", key:"have == need → shrink",
+  desc:'Return the smallest substring of s containing every character of t including multiplicity, or "" if no such window exists.',
+  exs:[
+    {i:'s="ADOBECODEBANC", t="ABC"', o:'"BANC"', w:"expand right until valid, then shrink left as far as validity survives — record at every valid state"},
+    {i:'s="a", t="a"', o:'"a"', w:"the window may be the entire string"},
+    {i:'s="a", t="aa"', o:'""', w:'multiplicity matters — one "a" does not satisfy a need of two', t:"Edge"}
+  ],
+  hints:[
+    "The window must cover every character of t, counts included. What pair of counters tells you whether the current window qualifies without rescanning it?",
+    "need = counts of t, window = counts inside; keep formed = how many distinct characters currently meet their needed count, so validity is one integer comparison.",
+    'Expand r; when window[c] reaches need[c] exactly, formed++. While formed == required: record if shortest, then shrink l, doing formed−− the moment a count drops below need. Return "" when nothing ever formed — and compare formed on exact equality, or duplicates over-count.'
+  ],
+  sols:[
+    {n:"Check every substring", h:"Generate all substrings and validate each against t's counts. Cubic-ish and only useful as the starting sentence.", t:"O(n²·k)", s:"O(k)"},
+    {n:"Window with full re-check", h:"Slide a window but re-verify all character counts on every move. The shape is right; the per-step cost isn't.", t:"O(n·Σ)", s:"O(Σ)"},
+    {n:"Window + formed counter", h:"The satisfied-count makes each expand and shrink O(1). The expected answer, and the template for every harder window problem.", t:"O(n+k)", s:"O(Σ)"}
+  ]
+},
+"maximum-average-subarray-i": {
+  n:"Maximum Average Subarray I",
+  look:"a fixed-size window", key:"add one, drop one",
+  desc:"Return the maximum average of any contiguous subarray of exactly length k.",
+  exs:[
+    {i:"nums=[1,12,-5,-6,50,3], k=4", o:"12.75", w:"[12,−5,−6,50] ÷ 4 — slide the sum, never recompute it"},
+    {i:"nums=[5], k=1", o:"5.0", w:"window equals the whole array — the slide loop simply never runs", t:"Edge"},
+    {i:"nums=[-1,-2,-3], k=2", o:"-1.5", w:"answers can be negative — initialise best from the first window, never from 0", t:"Edge"}
+  ],
+  hints:[
+    "Adjacent windows of size k share k−1 elements. How much work should moving the window by one position actually cost?",
+    "Keep one running sum: each slide adds the entering element and subtracts the leaving one.",
+    "Sum the first k and set best = that sum; for i from k to n−1: sum += nums[i] − nums[i−k], best = max(best, sum). Divide by k once at the end — and never seed best with 0, or all-negative input lies to you."
+  ],
+  sols:[
+    {n:"Recompute every window", h:"Sum each k-window from scratch. Fine to say, immediately improvable.", t:"O(n·k)", s:"O(1)"},
+    {n:"Prefix sums", h:"Window sum = P[i+k] − P[i]. Linear, but it buys an array you don't need for a fixed window.", t:"O(n)", s:"O(n)"},
+    {n:"Sliding sum", h:"One in, one out, constant space. The expected answer and the canonical fixed-window template.", t:"O(n)", s:"O(1)"}
+  ]
+}
+});
+
+/* ---------- prefix/suffix ---------- */
+Object.assign(PROBLEMS, {
+"range-sum-query-immutable": {
+  n:"Range Sum Query - Immutable",
+  look:"a precomputed prefix", key:"P[j+1] − P[i]",
+  desc:"Given a fixed array, answer many sumRange(i, j) queries (both ends inclusive) efficiently.",
+  exs:[
+    {i:"nums=[-2,0,3,-5,2,-1]; sumRange(0,2)", o:"1", w:"−2+0+3 — one subtraction once the prefix array exists"},
+    {i:"sumRange(2,5)", o:"-1", w:"P[6] − P[2] — the inclusive right end is why it's j+1, not j"},
+    {i:"sumRange(0,5)", o:"-3", w:"queries starting at 0 need no special case because P[0] = 0", t:"Edge"}
+  ],
+  hints:[
+    "Many queries against immutable data. Should the work live in each query, or once up front?",
+    "Prefix sums: the sum of any range is the difference of two prefixes.",
+    "Build P of length n+1 with P[0] = 0 and P[k+1] = P[k] + nums[k]; answer = P[j+1] − P[i]. The leading zero is what kills the i = 0 special case — the classic off-by-one lives in that +1."
+  ],
+  sols:[
+    {n:"Sum per query", h:"Loop i..j every call. O(1) setup, O(n) per query — exactly backwards for a many-query problem.", t:"O(n) / query", s:"O(1)"},
+    {n:"Precompute all ranges", h:"A 2D table of every (i, j) answer. O(1) queries bought with quadratic memory — name it to show the trade-off axis.", t:"O(n²) build", s:"O(n²)"},
+    {n:"Prefix array", h:"Linear build, O(1) per query, one extra slot. The expected answer and the base layer for half the prefix-sum family.", t:"O(n) build, O(1) query", s:"O(n)"}
+  ]
+},
+"product-of-array-except-self": {
+  n:"Product of Array Except Self",
+  look:"left · right products", key:"prefix × suffix, no division",
+  desc:"Return an array where answer[i] is the product of all elements except nums[i]. Division is banned and the target is O(n).",
+  exs:[
+    {i:"[1,2,3,4]", o:"[24,12,8,6]", w:"answer[i] = product of everything left of i × everything right of i"},
+    {i:"[-1,1,0,-3,3]", o:"[0,0,9,0,0]", w:"one zero — every slot is 0 except the zero's own, which gets the product of the rest", t:"Edge"},
+    {i:"[0,0,2]", o:"[0,0,0]", w:"two zeros — every slot is 0, and every divide-the-total hack dies here", t:"Edge"}
+  ],
+  hints:[
+    "You can't divide the grand total by nums[i] — zeros break it and it's banned anyway. What two products, split at i, multiply to the answer?",
+    "Everything to the left of i times everything to the right of i — and both are prefix-style running products.",
+    "Pass 1 left-to-right: write the running left product into the output. Pass 2 right-to-left: carry a running suffix and multiply it in place. The output array doesn't count as extra space — state that O(1) claim explicitly."
+  ],
+  sols:[
+    {n:"Product per index", h:"Multiply everything else for each i. Quadratic — one sentence, then move.", t:"O(n²)", s:"O(1)"},
+    {n:"Left and right arrays", h:"Precompute prefix products and suffix products, multiply pairwise. The whole idea, spending one array too many.", t:"O(n)", s:"O(n)"},
+    {n:"Output + running suffix", h:"Left products live in the output; a single scalar sweeps the suffix back through. The expected answer once the follow-up asks for O(1) extra.", t:"O(n)", s:"O(1)"}
+  ]
+},
+"corporate-flight-bookings": {
+  n:"Corporate Flight Bookings",
+  look:"a range add as two edits", key:"+seats at first−1, −seats at last",
+  desc:"There are n flights, and each booking [first, last, seats] adds seats to every flight from first to last inclusive (1-indexed). Return the total seats per flight.",
+  exs:[
+    {i:"bookings=[[1,2,10],[2,3,20],[2,5,25]], n=5", o:"[10,55,45,25,25]", w:"each booking touches exactly two cells of a difference array, never the whole range"},
+    {i:"bookings=[[1,2,10]], n=2", o:"[10,10]", w:"last == n — the −10 lands at index 2 of a size-n+1 array and falls harmlessly off the end", t:"Edge"},
+    {i:"bookings=[[2,2,15]], n=3", o:"[0,15,0]", w:"a single-flight range still works: +15 immediately cancelled by −15 one slot later"}
+  ],
+  hints:[
+    "Each booking updates a whole range, and applying it element-by-element is O(n·m). What representation makes one range update cost O(1)?",
+    "A difference array: store deltas instead of values — +seats where the range starts, −seats just past where it ends — and a prefix sum restores the actual totals.",
+    "diff of size n+1; per booking: diff[first−1] += seats and diff[last] −= seats (the 1-indexed input shifts down by one). Prefix-sum diff[0..n−1] for the answer; the spare slot is precisely why last == n needs no bounds guard."
+  ],
+  sols:[
+    {n:"Apply each range", h:"Loop every flight of every booking. O(n·m) — fine to say, and exactly what the difference array deletes.", t:"O(n·m)", s:"O(1)"},
+    {n:"Sweep line over events", h:"Sort +seats/−seats events by flight and accumulate. Works, but the sort is wasted effort when indices are already bounded by n.", t:"O(m log m + n)", s:"O(m)"},
+    {n:"Difference array", h:"Two point edits per booking, one prefix pass at the end. The expected answer, and the write-side twin of Range Sum Query.", t:"O(n + m)", s:"O(n)"}
+  ]
+}
+});
+
+/* rows that already carry detail content (the Hash section) register
+   under their slug, so every table opens the same page and shares notes */
+DATA.forEach(g=>g.rows.forEach(r=>{
+  if(r.n!==undefined && r.u){
+    r._id=g.id+"::"+r.n;
+    if(!PROBLEMS[r.u]) PROBLEMS[r.u]=r;
+  }
+}));
+Object.keys(PROBLEMS).forEach(u=>{
+  const p=PROBLEMS[u]; p.u=u;
+  if(!p._id) p._id="p::"+u;
+});
+
 /* ============================================================ */
 const KEY="lccheatsheet.v4";
 /* one-time migration from the old Pattern Box localStorage keys */
@@ -1276,6 +2657,11 @@ function tableFor(g){
       const link = r.u && ((i===2 && g.code!==2) || (i===0 && g.code===2));
       if(g.code===i && cell){
         const co=document.createElement("code"); co.textContent=cell; td.append(co);
+      } else if(link && PROBLEMS[r.u]){
+        const b=document.createElement("button");
+        b.type="button"; b.className="opener"; b.textContent=cell;
+        b.onclick=()=>{ detail={g:g.id,u:r.u}; render(); };
+        td.append(b);
       } else if(link){
         const a=document.createElement("a"); a.className="prob";
         a.href="https://leetcode.com/problems/"+r.u+"/";
@@ -1368,7 +2754,7 @@ function cardsFor(g){
 
 function detailView(g,r){
   const f=document.createDocumentFragment();
-  const id=rid(g.id,r.n);
+  const id=r._id||rid(g.id,r.n);
 
   const back=document.createElement("button");
   back.type="button"; back.className="back";
@@ -1441,6 +2827,12 @@ function detailView(g,r){
     const b=document.createElement("button"); b.type="button"; b.textContent="top 3";
     b.setAttribute("aria-expanded","false"); b.onclick=toggle(b,sp); btns.append(b);
   }
+  if(r.u){
+    const a=document.createElement("a");
+    a.href="https://leetcode.com/problems/"+r.u+"/";
+    a.target="_blank"; a.rel="noopener"; a.textContent="leetcode ↗";
+    btns.append(a);
+  }
   if(btns.children.length) el.append(btns);
   if(r.hints) el.append(hp);
   if(r.sols)  el.append(sp);
@@ -1471,18 +2863,32 @@ function detailView(g,r){
   f.append(el);
 
   /* prev / next within the section */
-  const rs=rowsOf(g); const i=rs.findIndex(x=>x.n===r.n);
   const nav=document.createElement("div"); nav.className="pnav";
+  let rs,i,labelOf,goTo;
+  if(g.card){
+    rs=rowsOf(g); i=rs.findIndex(x=>x.n===r.n);
+    labelOf=x=>x.n;
+    goTo=x=>{detail={g:g.id,n:x.n};render();};
+  } else {
+    const seen=new Set();
+    rs=rowsOf(g).filter(x=>{
+      if(!x.u || !PROBLEMS[x.u] || seen.has(x.u)) return false;
+      seen.add(x.u); return true;
+    });
+    i=rs.findIndex(x=>x.u===r.u);
+    labelOf=x=>PROBLEMS[x.u].n;
+    goTo=x=>{detail={g:g.id,u:x.u};render();};
+  }
   if(i>0){
     const b=document.createElement("button"); b.type="button";
-    b.textContent="\u2190 "+rs[i-1].n;
-    b.onclick=()=>{detail={g:g.id,n:rs[i-1].n};render();};
+    b.textContent="\u2190 "+labelOf(rs[i-1]);
+    b.onclick=()=>goTo(rs[i-1]);
     nav.append(b);
   }
-  if(i<rs.length-1){
+  if(i>=0 && i<rs.length-1){
     const b=document.createElement("button"); b.type="button";
-    b.textContent=rs[i+1].n+" \u2192";
-    b.onclick=()=>{detail={g:g.id,n:rs[i+1].n};render();};
+    b.textContent=labelOf(rs[i+1])+" \u2192";
+    b.onclick=()=>goTo(rs[i+1]);
     nav.append(b);
   }
   if(nav.children.length) f.append(nav);
@@ -1531,7 +2937,7 @@ function render(){
 
   if(detail){
     const dg=DATA.find(x=>x.id===detail.g);
-    const dr=dg && rowsOf(dg).find(x=>x.n===detail.n);
+    const dr=dg && (detail.u ? PROBLEMS[detail.u] : rowsOf(dg).find(x=>x.n===detail.n));
     if(dr){ h.textContent=dr.n; fi.remove(); m.append(detailView(dg,dr)); }
     else { detail=null; }
   }

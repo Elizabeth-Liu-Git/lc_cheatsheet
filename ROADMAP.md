@@ -97,17 +97,18 @@ Blind 75 has 11 DP problems; the table has 5 rows. Missing recurrence *shapes*
 
 ---
 
-## 3. Practice-card format for more tables
+## 3. Practice-card format for more tables — ✅ shipped
 
-`hash-key` has `card:true` — description, 3 examples, hints, top-3 solutions, notes field.
-Everything else is a plain table.
+Done, as per-problem detail pages rather than converting tables to cards.
+Every leetcode problem referenced by any table now lives in the `PROBLEMS`
+registry (keyed by leetcode slug) with the full card shape, and clicking a
+problem name anywhere opens its inner page — description, 3 examples, hints,
+top-3 solutions, a leetcode link, and the notes field. The same problem opened
+from different tables shares one page and one set of notes.
 
-Only promote a table to cards **after** working through it and finding the one-liner
-insufficient. Cards are ~10× the writing per row; don't do it speculatively.
+Data shape (unchanged): `{n, look, key, desc, exs:[{i,o,w,t?}], hints:[…], sols:[{n,h,t,s}]}`
 
-Data shape for a card row: `{n, look, key, desc, exs:[{i,o,w,t?}], hints:[…], sols:[{n,h,t,s}]}`
-
-**Max 3 examples per problem.** Two normal, one edge.
+**Max 3 examples per problem.** Two normal, one edge — still the rule for new entries.
 
 ---
 
