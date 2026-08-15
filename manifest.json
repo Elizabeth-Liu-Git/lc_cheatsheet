@@ -1,6 +1,6 @@
 {
-  "name": "Pattern Box",
-  "short_name": "Patterns",
+  "name": "LC Cheatsheet",
+  "short_name": "Cheatsheet",
   "description": "Interview pattern index and practice notes",
   "start_url": "./",
   "scope": "./",

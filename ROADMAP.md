@@ -1,4 +1,4 @@
-# Pattern Box — future improvements
+# LC Cheatsheet — future improvements
 
 Handoff notes. Everything lives in `index.html`; the `DATA` array near the top of the
 `<script>` block is the only thing you normally need to touch.
@@ -116,7 +116,7 @@ Data shape for a card row: `{n, look, key, desc, exs:[{i,o,w,t?}], hints:[…], 
 - **Section-level filter** — the filter box currently searches whatever is on screen.
   Could scope it to a section, or add `↳`-only / unwritten-only toggles.
 - **Sorting the index by state** — "show me only rows I haven't checked off."
-- **Cache version bump** — `sw.js` has `CACHE = "patternbox-v1"` hard-coded. Bump on release.
+- **Cache version bump** — `sw.js` has `CACHE = "lc-cheatsheet-v1"` hard-coded. Bump on release.
 - **Export to Markdown** — for pasting the accumulated sentences somewhere else.
 
 ---

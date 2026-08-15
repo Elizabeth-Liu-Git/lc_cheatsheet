@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pattern Box</title>
+<title>LC Cheatsheet</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1C1B1A">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -236,7 +236,7 @@ button.back:focus-visible{outline:1px solid var(--chip-fg);outline-offset:2px}
 <body>
 <div class="shell">
 <aside>
-  <div class="brand">Pattern Box</div>
+  <div class="brand">LC Cheatsheet</div>
   <ul class="toc" id="toc"></ul>
   <div class="side-foot">
     <p class="progress" id="progress">0 / 0</p>
@@ -1152,12 +1152,21 @@ const DATA = [
 ];
 
 /* ============================================================ */
-const KEY="patternbox.v4";
+const KEY="lccheatsheet.v4";
+/* one-time migration from the old Pattern Box localStorage keys */
+try{
+  const OLD="patternbox.v4";
+  if(!localStorage.getItem(KEY) && localStorage.getItem(OLD)){
+    localStorage.setItem(KEY, localStorage.getItem(OLD));
+    const t=localStorage.getItem(OLD+".at_time"); if(t) localStorage.setItem(KEY+".at_time",t);
+    const a=localStorage.getItem(OLD+".at");      if(a) localStorage.setItem(KEY+".at",a);
+  }
+}catch(e){}
 let S={notes:{},done:{},custom:{}};
 try{ Object.assign(S, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
 S.notes=S.notes||{}; S.done=S.done||{}; S.custom=S.custom||{}; S.cx=S.cx||{};
 let STORAGE_OK=true;
-try{ localStorage.setItem("__pb_t","1"); localStorage.removeItem("__pb_t"); }
+try{ localStorage.setItem("__lc_t","1"); localStorage.removeItem("__lc_t"); }
 catch(e){ STORAGE_OK=false; }
 const save=()=>{
   try{
@@ -1537,7 +1546,7 @@ function render(){
   window.scrollTo({top:0,behavior:"instant"});
 }
 
-const stamp=()=>"patternbox-"+new Date().toISOString().slice(0,10)+".json";
+const stamp=()=>"lc-cheatsheet-"+new Date().toISOString().slice(0,10)+".json";
 const dump=()=>JSON.stringify(S,null,2);
 
 function load(txt){
@@ -1547,7 +1556,7 @@ function load(txt){
     S={notes:d.notes||{},done:d.done||{},custom:d.custom||{},cx:d.cx||{}};
     save(); detail=null; render();
     flash("Loaded.");
-  }catch(e){ flash("That isn't Pattern Box JSON.",true); }
+  }catch(e){ flash("That isn't LC Cheatsheet JSON.",true); }
 }
 
 function flash(msg,bad){
@@ -1563,7 +1572,7 @@ document.getElementById("exp").onclick=async()=>{
   try{
     const file=new File([json],name,{type:"application/json"});
     if(navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:"Pattern Box"});
+      await navigator.share({files:[file],title:"LC Cheatsheet"});
       return;
     }
   }catch(e){ if(e && e.name==="AbortError") return; }
@@ -1632,7 +1641,7 @@ async function offlineStatus(){
     el.textContent="offline: not supported here"; el.className="offstat warn"; return;
   }
   try{
-    const c=await caches.open("patternbox-v1");
+    const c=await caches.open("lc-cheatsheet-v1");
     const hit=(await c.match("./index.html")) || (await c.match("./"));
     if(hit && navigator.serviceWorker.controller){
       el.textContent="\u2713 works offline"; el.className="offstat ok";

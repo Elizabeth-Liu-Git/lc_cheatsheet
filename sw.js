@@ -1,4 +1,4 @@
-const CACHE = "patternbox-v1";
+const CACHE = "lc-cheatsheet-v1";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", e => {
