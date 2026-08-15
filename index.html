@@ -2654,10 +2654,13 @@ function tableFor(g){
     r.c.forEach((cell,i)=>{
       const td=document.createElement("td");
       if(i===0) td.className="k";
+      const isChip = g.code===i && cell;
       const link = r.u && ((i===2 && g.code!==2) || (i===0 && g.code===2));
-      if(g.code===i && cell){
+      /* any non-chip pattern-name or example cell with a known problem opens its page */
+      const opens = r.u && PROBLEMS[r.u] && !isChip && (i===0 || i===2);
+      if(isChip){
         const co=document.createElement("code"); co.textContent=cell; td.append(co);
-      } else if(link && PROBLEMS[r.u]){
+      } else if(opens){
         const b=document.createElement("button");
         b.type="button"; b.className="opener"; b.textContent=cell;
         b.onclick=()=>{ detail={g:g.id,u:r.u}; render(); };
