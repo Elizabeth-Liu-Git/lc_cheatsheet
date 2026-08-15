@@ -527,27 +527,27 @@ const DATA = [
   ]
 },
 {
-  id:"two-pointers", sec:"Patterns", tab:"Two Pointers", title:"Two Pointers",
+  id:"two-pointers", sec:"Patterns", tab:"Two Pointers", title:"Two Pointers", card:true,
+  cols:["Problem","What am I looking for?","Look up"], code:2,
   lede:"Two indices moving under a rule that guarantees you never revisit.",
-  note:"Almost always needs sorted input, or a structure where moving one side can only help.",
-  cols:["Pattern","Rule","Example"],
+  note:"Same drill as the hash section: read the problem, name what you're looking for, write your thinking below, then open the hints.",
   rows:[
-    {c:["Sorted squeeze","too big \u2192 move right in; too small \u2192 move left in","Two Sum II"], u:"two-sum-ii-input-array-is-sorted"},
-    {c:["Fast & slow","one steps once, one twice; they meet iff there's a cycle","Linked List Cycle"], u:"linked-list-cycle"},
-    {c:["Read / write split","one pointer reads, one writes, overwrite in place","Remove Duplicates"], u:"remove-duplicates-from-sorted-array"},
-    {c:["Move the bottleneck","the smaller side limits you, so move that side","Container With Most Water"], u:"container-with-most-water"},
-    {c:["Fix one, sweep two","pin one element, two-pointer the rest \u2014 drops a dimension","3Sum"], u:"3sum"}
+    {ref:"two-sum-ii-input-array-is-sorted"},
+    {ref:"linked-list-cycle"},
+    {ref:"remove-duplicates-from-sorted-array"},
+    {ref:"container-with-most-water"},
+    {ref:"3sum"}
   ]
 },
 {
-  id:"sliding-window", sec:"Patterns", tab:"Sliding Window", title:"Sliding Window",
+  id:"sliding-window", sec:"Patterns", tab:"Sliding Window", title:"Sliding Window", card:true,
+  cols:["Problem","What am I looking for?","Look up"], code:2,
   lede:"A range that only ever moves right. Grow on the right, shrink on the left when it breaks a rule.",
   note:"Both ends only move forward, so the whole scan is O(n) even though it looks nested.",
-  cols:["Pattern","Rule","Example"],
   rows:[
-    {c:["Variable window","extend right; when invalid, shrink from the left","Longest Substring No Repeat"], u:"longest-substring-without-repeating-characters"},
-    {c:["Counter inside window","tally what's in the window, check against a target tally","Minimum Window Substring"], u:"minimum-window-substring"},
-    {c:["Fixed window","one in, one out; size never changes","Max Average Subarray"], u:"maximum-average-subarray-i"}
+    {ref:"longest-substring-without-repeating-characters"},
+    {ref:"minimum-window-substring"},
+    {ref:"maximum-average-subarray-i"}
   ]
 },
 {
@@ -2532,6 +2532,12 @@ Object.keys(PROBLEMS).forEach(u=>{
   if(!p._id) p._id="p::"+u;
 });
 
+/* card sections may list problems as {ref:"slug"} — resolve them to the
+   shared PROBLEMS objects so pages and notes are one per problem */
+DATA.forEach(g=>{
+  g.rows=g.rows.map(r=>r.ref ? (PROBLEMS[r.ref]||r) : r);
+});
+
 /* ============================================================ */
 const KEY="lccheatsheet.v4";
 /* one-time migration from the old Pattern Box localStorage keys */
@@ -2584,6 +2590,9 @@ const rowsOf=g=>[...g.rows, ...(S.custom[g.id]||[])];
 const nameOf=r=>r.n!==undefined?r.n:r.c[0];
 const rid=(gid,n)=>gid+"::"+n;
 const said=(gid,n)=>(S.notes[rid(gid,n)]||"").trim();
+/* canonical note/done key: shared problems use their registry id */
+const keyOf=(g,r)=>r._id||rid(g.id,nameOf(r));
+const saidOf=(g,r)=>(S.notes[keyOf(g,r)]||"").trim();
 const inSec=s=>DATA.filter(g=>g.sec===s);
 
 let current="all";
@@ -2591,7 +2600,7 @@ let detail=null;
 
 function tally(gs){
   let t=0,w=0;
-  gs.forEach(g=>rowsOf(g).forEach(r=>{t++; if(said(g.id,nameOf(r)))w++;}));
+  gs.forEach(g=>rowsOf(g).forEach(r=>{t++; if(saidOf(g,r))w++;}));
   return [w,t];
 }
 
@@ -2623,7 +2632,7 @@ function buildToc(){
     lbl(s, false);
     inSec(s).forEach(g=>{
       const rs=rowsOf(g);
-      mk(g.id, g.tab, rs.filter(r=>said(g.id,nameOf(r))).length+"/"+rs.length);
+      mk(g.id, g.tab, rs.filter(r=>saidOf(g,r)).length+"/"+rs.length);
     });
   });
 }
@@ -2712,7 +2721,8 @@ function cardsFor(g){
   const body=document.createElement("tbody");
 
   rowsOf(g).forEach(r=>{
-    const id=rid(g.id,r.n);
+    if(r.n===undefined) return;
+    const id=keyOf(g,r);
     const tr=document.createElement("tr"); tr.className="row";
     tr.dataset.q=((r.n||"")+" "+(r.look||"")+" "+(r.key||"")+" "+(r.desc||"")).toLowerCase();
 
@@ -2730,7 +2740,7 @@ function cardsFor(g){
     open.type="button"; open.className="opener"; open.textContent=r.n;
     open.onclick=()=>{ detail={g:g.id,n:r.n}; render(); };
     td1.append(open);
-    if(said(g.id,r.n)){const e=document.createElement("em");e.textContent=" \u2022";td1.append(e);}
+    if(saidOf(g,r)){const e=document.createElement("em");e.textContent=" \u2022";td1.append(e);}
     tr.append(td1);
 
     const td2=document.createElement("td"); td2.textContent=r.look||""; tr.append(td2);
@@ -2741,7 +2751,7 @@ function cardsFor(g){
     const mr=document.createElement("tr"); mr.className="mine"; mr.dataset.q=tr.dataset.q;
     const mtd=document.createElement("td"); mtd.colSpan=4;
     const sp=document.createElement("span");
-    const v=said(g.id,r.n);
+    const v=saidOf(g,r);
     sp.textContent=v||"+ open to write";
     sp.className="said"+(v?"":" blank");
     mr.classList.toggle("empty",!v);
